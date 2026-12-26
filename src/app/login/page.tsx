@@ -1,0 +1,192 @@
+"use client";
+
+import React, { useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { motion } from "framer-motion";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Eye,
+  EyeOff,
+  Lock,
+  Mail,
+  Sparkles,
+} from "lucide-react";
+import { useAuth } from "@/components/AuthProvider";
+
+export default function LoginPage() {
+  const router = useRouter();
+  const { user, login } = useAuth();
+
+  const [identifier, setIdentifier] = useState("member@akotagroup.org");
+  const [password, setPassword] = useState("••••••••");
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!identifier.trim()) {
+      setError("Please enter your member email or phone number.");
+      return;
+    }
+    if (!password.trim()) {
+      setError("Please enter your password.");
+      return;
+    }
+    setError("");
+    setSubmitting(true);
+    login(identifier);
+    router.push("/dashboard");
+  };
+
+  const handleDemoLogin = () => {
+    setSubmitting(true);
+    login();
+    router.push("/dashboard");
+  };
+
+  return (
+    <div className="flex min-h-screen flex-col">
+      {/* Minimal top return bar */}
+      <header className="mx-auto flex h-16 w-full max-w-md items-center justify-between px-4">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-[13px] font-semibold text-[#0a3b9e] ring-1 ring-sky-100 transition-colors hover:bg-sky-50"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          <span>Home</span>
+        </Link>
+        {user && (
+          <Link
+            href="/dashboard"
+            className="text-[13px] font-semibold text-sky-600 hover:underline"
+          >
+            Go to Dashboard →
+          </Link>
+        )}
+      </header>
+
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-5 pt-2 pb-12">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: "easeOut" }}
+          className="overflow-hidden rounded-[28px] border border-sky-100 bg-white/95 p-6 shadow-[0_22px_50px_-20px_rgba(14,165,233,0.3)]"
+        >
+          <div className="flex flex-col items-center text-center">
+            <div className="relative h-20 w-20 overflow-hidden rounded-2xl ring-2 ring-sky-100 shadow-md shadow-sky-200/60">
+              <Image
+                src="/images/akota-logo.jpg"
+                alt="Akota Development Group"
+                fill
+                sizes="80px"
+                className="object-cover"
+                priority
+              />
+            </div>
+            <h1 className="mt-4 text-[22px] font-extrabold tracking-tight text-[#07286d]">
+              Shareholder Login
+            </h1>
+            <p className="font-bengali mt-0.5 text-[13px] font-medium text-sky-600">
+              একতা ডেভেলপমেন্ট গ্রুপ
+            </p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+            <div>
+              <label
+                htmlFor="identifier"
+                className="mb-1.5 block text-[12.5px] font-semibold text-slate-600"
+              >
+                Member Email or Phone
+              </label>
+              <div className="relative">
+                <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-sky-500" />
+                <input
+                  id="identifier"
+                  type="text"
+                  value={identifier}
+                  onChange={(e) => setIdentifier(e.target.value)}
+                  placeholder="member@akotagroup.org"
+                  className="h-12 w-full rounded-2xl border border-sky-200/90 bg-sky-50/40 pr-4 pl-10 text-[14px] text-[#07286d] placeholder:text-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-sky-100"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor="password"
+                className="mb-1.5 block text-[12.5px] font-semibold text-slate-600"
+              >
+                Password
+              </label>
+              <div className="relative">
+                <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-sky-500" />
+                <input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter password"
+                  className="h-12 w-full rounded-2xl border border-sky-200/90 bg-sky-50/40 pr-11 pl-10 text-[14px] text-[#07286d] placeholder:text-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-sky-100"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute top-1/2 right-3 -translate-y-1/2 rounded-lg p-1 text-slate-400 hover:text-sky-600"
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            {error && (
+              <p className="rounded-xl bg-rose-50 px-3 py-2 text-[12.5px] font-medium text-rose-600">
+                {error}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-sky-500 to-[#0a4db8] text-[15px] font-semibold text-white shadow-lg shadow-sky-300/60 transition-all hover:brightness-105 active:scale-[0.98] disabled:opacity-70"
+            >
+              <span>{submitting ? "Signing in..." : "Sign In"}</span>
+              <ArrowRight className="h-4 w-4" strokeWidth={2.4} />
+            </button>
+          </form>
+
+          <div className="my-5 flex items-center gap-3">
+            <div className="h-px flex-1 bg-sky-100" />
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              Preview Mode
+            </span>
+            <div className="h-px flex-1 bg-sky-100" />
+          </div>
+
+          <button
+            type="button"
+            onClick={handleDemoLogin}
+            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-2xl border border-sky-200 bg-sky-50/70 text-[13.5px] font-semibold text-[#0a3b9e] transition-colors hover:bg-sky-100/80 active:scale-[0.98]"
+          >
+            <Sparkles className="h-4 w-4 text-sky-500" />
+            <span>Continue as Demo Shareholder</span>
+          </button>
+
+          <p className="mt-4 text-center text-[11.5px] leading-relaxed text-slate-400">
+            Client UI preview using local session state. Connect your backend
+            auth endpoint to enable live member accounts.
+          </p>
+        </motion.div>
+      </main>
+    </div>
+  );
+}
