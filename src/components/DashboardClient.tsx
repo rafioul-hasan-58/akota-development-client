@@ -9,6 +9,7 @@ import {
   ArrowUpRight,
   BadgeCheck,
   CalendarClock,
+  CalendarDays,
   CheckCircle2,
   Clock3,
   Home,
@@ -22,6 +23,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
+import { DepositActivity } from "@/components/DepositActivity";
 import {
   DEPOSIT_HISTORY,
   MONTHLY_GROWTH_BARS,
@@ -29,7 +31,7 @@ import {
   formatBDT,
 } from "@/lib/mock-data";
 
-type TabId = "overview" | "deposits" | "investments" | "profile";
+type TabId = "overview" | "deposits" | "activity" | "investments" | "profile";
 
 const TABS: {
   id: TabId;
@@ -38,6 +40,7 @@ const TABS: {
 }[] = [
   { id: "overview", label: "Overview", icon: LayoutGrid },
   { id: "deposits", label: "Deposits", icon: ReceiptText },
+  { id: "activity", label: "Activity", icon: CalendarDays },
   { id: "investments", label: "Invest", icon: PieChart },
   { id: "profile", label: "Profile", icon: User },
 ];
@@ -482,6 +485,21 @@ export function DashboardClient() {
             </motion.div>
           )}
 
+          {activeTab === "activity" && (
+            <motion.div
+              key="activity"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.24 }}
+              className="rounded-[26px] border border-sky-100 bg-white p-4 shadow-sm shadow-sky-100/60"
+            >
+              <h1 className="text-lg font-extrabold text-[#07286d]">Monthly Deposit Activity</h1>
+              <p className="mt-1 text-xs text-slate-500">Select a month to explore your deposit history.</p>
+              <DepositActivity records={DEPOSIT_HISTORY} />
+            </motion.div>
+          )}
+
           {activeTab === "profile" && (
             <motion.div
               key="profile"
@@ -552,7 +570,7 @@ export function DashboardClient() {
         aria-label="Dashboard navigation"
         className="fixed right-0 bottom-0 left-0 z-40 border-t border-sky-100 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg"
       >
-        <div className="mx-auto grid max-w-lg grid-cols-4 px-2 py-2">
+        <div className="mx-auto grid max-w-lg grid-cols-5 px-2 py-2">
           {TABS.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;

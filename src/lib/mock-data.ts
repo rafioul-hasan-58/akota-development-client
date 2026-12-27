@@ -49,6 +49,7 @@ export const DEMO_ADMIN: DemoMember = {
 
 export interface DepositRecord {
   id: string;
+  period: string; // YYYY-MM installment month, independent of payment date.
   month: string;
   amount: number;
   status: "Paid" | "Upcoming";
@@ -60,6 +61,7 @@ export interface DepositRecord {
 export const DEPOSIT_HISTORY: DepositRecord[] = [
   {
     id: "DEP-2027-01",
+    period: "2027-01",
     month: "January 2027",
     amount: 4000,
     status: "Upcoming",
@@ -69,6 +71,7 @@ export const DEPOSIT_HISTORY: DepositRecord[] = [
   },
   {
     id: "DEP-2026-12",
+    period: "2026-12",
     month: "December 2026",
     amount: 4000,
     status: "Paid",
@@ -78,6 +81,7 @@ export const DEPOSIT_HISTORY: DepositRecord[] = [
   },
   {
     id: "DEP-2026-11",
+    period: "2026-11",
     month: "November 2026",
     amount: 4000,
     status: "Paid",
@@ -87,6 +91,7 @@ export const DEPOSIT_HISTORY: DepositRecord[] = [
   },
   {
     id: "DEP-2026-10",
+    period: "2026-10",
     month: "October 2026",
     amount: 4000,
     status: "Paid",
@@ -96,6 +101,7 @@ export const DEPOSIT_HISTORY: DepositRecord[] = [
   },
   {
     id: "DEP-2026-09",
+    period: "2026-09",
     month: "September 2026",
     amount: 4000,
     status: "Paid",
@@ -105,6 +111,7 @@ export const DEPOSIT_HISTORY: DepositRecord[] = [
   },
   {
     id: "DEP-2026-08",
+    period: "2026-08",
     month: "August 2026",
     amount: 4000,
     status: "Paid",
