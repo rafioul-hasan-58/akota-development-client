@@ -24,6 +24,8 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { DepositActivity } from "@/components/DepositActivity";
+import { AdminMenu, ADMIN_LINKS } from "@/components/AdminMenu";
+import { AdminDashboardClient, type AdminTab } from "@/components/AdminDashboardClient";
 import { ProfileEditor } from "@/components/ProfileEditor";
 import {
   DEPOSIT_HISTORY,
@@ -51,6 +53,9 @@ export function DashboardClient() {
   const { user, isHydrated, logout } = useAuth();
   const [activeTab, setActiveTab] = useState<TabId>("overview");
   const [demoNotice, setDemoNotice] = useState(false);
+  const [adminTab, setAdminTab] = useState<AdminTab | null>(null);
+  const isAdmin = user?.accountRole === "admin";
+  const selectTab = (tab: TabId) => { setAdminTab(null); setActiveTab(tab); };
 
   if (!isHydrated) {
     return (
@@ -103,14 +108,15 @@ export function DashboardClient() {
       {/* Compact Mobile-First Header */}
       <header className="sticky top-0 z-30 border-b border-sky-100/80 bg-white/85 backdrop-blur-lg">
         <div className="mx-auto flex min-h-22 max-w-lg items-center justify-between gap-2 px-4">
+          {isAdmin && <AdminMenu active={adminTab} onSelect={setAdminTab} />}
           <Link href="/" className="group flex min-w-0 items-center gap-2.5">
-            <BrandBadge />
+            <span className={isAdmin ? "hidden min-[400px]:block" : ""}><BrandBadge /></span>
             <div className="leading-tight">
               <p className="text-[14px] font-bold text-[#07286d]">
-                Shareholder
+                Dashboard
               </p>
               <p className="text-[11px] font-medium text-sky-600">
-                ID: {user.id}
+                {isAdmin ? "Admin" : "Member"} ? {user.id}
               </p>
             </div>
           </Link>
@@ -119,10 +125,11 @@ export function DashboardClient() {
           <button type="button" onClick={handleLogout} aria-label="Log out" className="rounded-full bg-rose-50 p-2 text-rose-600 hover:bg-rose-100"><LogOut className="h-4 w-4" /></button>
           <Link
             href="/"
+            aria-label="Home"
             className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-3 py-1.5 text-[12px] font-semibold text-sky-700 ring-1 ring-sky-200/70 transition-colors hover:bg-sky-100"
           >
             <Home className="h-3.5 w-3.5" />
-            <span>Home</span>
+            <span className="hidden sm:inline">Home</span>
           </Link>
           </div>
         </div>
@@ -135,8 +142,10 @@ export function DashboardClient() {
           <span className="font-semibold text-sky-600">Demo</span>
         </div>
 
+        {isAdmin && <section className="mb-4 hidden rounded-2xl border border-sky-100 bg-white p-4 sm:block"><h2 className="text-sm font-bold text-[#07286d]">Admin tools</h2><div className="mt-3 flex flex-wrap gap-2">{ADMIN_LINKS.map(({ id, label }) => <button key={id} type="button" onClick={() => setAdminTab(id)} aria-pressed={adminTab === id} className={`rounded-xl px-3 py-2 text-xs font-semibold ${adminTab === id ? "bg-[#07286d] text-white" : "bg-sky-50 text-sky-700"}`}>{label}</button>)}</div></section>}
+        {isAdmin && <div hidden={adminTab === null}><AdminDashboardClient key={user.id} tab={adminTab ?? "overview"} setTab={setAdminTab} /></div>}
         <AnimatePresence mode="wait">
-          {activeTab === "overview" && (
+          {(!isAdmin || adminTab === null) && activeTab === "overview" && (
             <motion.div
               key="overview"
               initial={{ opacity: 0, y: 10 }}
@@ -282,7 +291,7 @@ export function DashboardClient() {
                   </h2>
                   <button
                     type="button"
-                    onClick={() => setActiveTab("deposits")}
+                    onClick={() => selectTab("deposits")}
                     className="text-[12px] font-semibold text-sky-600"
                   >
                     See all →
@@ -338,7 +347,7 @@ export function DashboardClient() {
             </motion.div>
           )}
 
-          {activeTab === "deposits" && (
+          {(!isAdmin || adminTab === null) && activeTab === "deposits" && (
             <motion.div
               key="deposits"
               initial={{ opacity: 0, y: 10 }}
@@ -415,7 +424,7 @@ export function DashboardClient() {
             </motion.div>
           )}
 
-          {activeTab === "investments" && (
+          {(!isAdmin || adminTab === null) && activeTab === "investments" && (
             <motion.div
               key="investments"
               initial={{ opacity: 0, y: 10 }}
@@ -478,7 +487,7 @@ export function DashboardClient() {
             </motion.div>
           )}
 
-          {activeTab === "activity" && (
+          {(!isAdmin || adminTab === null) && activeTab === "activity" && (
             <motion.div
               key="activity"
               initial={{ opacity: 0, y: 10 }}
@@ -493,7 +502,7 @@ export function DashboardClient() {
             </motion.div>
           )}
 
-          {activeTab === "profile" && (
+          {(!isAdmin || adminTab === null) && activeTab === "profile" && (
             <motion.div
               key="profile"
               initial={{ opacity: 0, y: 10 }}
@@ -568,12 +577,12 @@ export function DashboardClient() {
         <div className="mx-auto grid max-w-lg grid-cols-5 px-2 py-2">
           {TABS.map((tab) => {
             const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
+            const isActive = (!isAdmin || adminTab === null) && activeTab === tab.id;
             return (
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => selectTab(tab.id)}
                 aria-current={isActive ? "page" : undefined}
                 className={`relative flex flex-col items-center gap-1 rounded-2xl py-1.5 transition-colors ${
                   isActive ? "text-sky-600" : "text-slate-400 hover:text-slate-600"

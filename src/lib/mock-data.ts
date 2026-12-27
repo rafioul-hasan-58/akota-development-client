@@ -1,7 +1,7 @@
 export type AccountRole = "user" | "admin";
 
-export function dashboardPath(role: AccountRole) {
-  return role === "admin" ? "/admin/dashboard" : "/dashboard";
+export function dashboardPath() {
+  return "/dashboard";
 }
 
 export interface DemoMember {

@@ -35,7 +35,7 @@ export function Navbar({ compact = false }: NavbarProps) {
             <div className="h-9 w-20 rounded-full bg-sky-100/70 animate-pulse" />
           ) : user ? (
             <Link
-              href={dashboardPath(user.accountRole)}
+              href={dashboardPath()}
               className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-sky-500 to-[#0a4db8] px-4 py-2 text-[13px] font-semibold text-white shadow-md shadow-sky-300/50 transition-all duration-200 hover:brightness-105 active:scale-95"
             >
               <span>Go to Dashboard</span>

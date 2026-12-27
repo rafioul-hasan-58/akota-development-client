@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useSyncExternalStore } from "react";
-import { DEMO_ADMIN, DEMO_MEMBER, type AccountRole, type DemoMember } from "@/lib/mock-data";
+import { DEMO_ADMIN, DEMO_MEMBER, type DemoMember } from "@/lib/mock-data";
 
 const STORAGE_KEY = "akota_member_session_v1";
 const listeners = new Set<() => void>();
@@ -53,7 +53,7 @@ export type ProfileUpdates = Pick<DemoMember, "name" | "email" | "phone" | "nomi
 interface AuthContextValue {
   user: DemoMember | null;
   isHydrated: boolean;
-  login: (identifier?: string, role?: AccountRole) => boolean;
+  login: (identifier?: string) => boolean;
   logout: () => void;
   updateProfile: (updates: ProfileUpdates) => boolean;
 }
@@ -85,9 +85,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
-  const login = (identifier?: string, role: AccountRole = "user") => {
+  const login = (identifier?: string) => {
     const trimmed = identifier?.trim();
-    const account = role === "admin" ? DEMO_ADMIN : DEMO_MEMBER;
+    // Demo account lookup only; production must obtain the role from the authenticated server session.
+    const account = trimmed?.toLowerCase() === DEMO_ADMIN.email ? DEMO_ADMIN : DEMO_MEMBER;
     const sessionUser: DemoMember = trimmed
       ? {
           ...account,

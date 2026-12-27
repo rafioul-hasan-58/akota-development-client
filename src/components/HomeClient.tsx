@@ -79,7 +79,7 @@ export function HomeClient() {
 
             <div className="mt-7 flex w-full max-w-sm flex-col gap-3 sm:max-w-none sm:flex-row sm:justify-center lg:justify-start">
               <Link
-                href={isHydrated && user ? dashboardPath(user.accountRole) : "/register"}
+                href={isHydrated && user ? dashboardPath() : "/register"}
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#0a3b9e] px-6 text-sm font-semibold text-white shadow-lg shadow-blue-900/10 transition-colors hover:bg-[#07286d]"
               >
                 {isHydrated && user ? "Go to Dashboard" : "Become a Member"}

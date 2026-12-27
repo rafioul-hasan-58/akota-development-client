@@ -3,13 +3,13 @@
 import { useEffect, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
-import { dashboardPath, type AccountRole } from "@/lib/mock-data";
+
 
 // Demo navigation guard only. Real authorization must be enforced on the server.
-export function DashboardGuard({ role, children }: { role: AccountRole; children: ReactNode }) {
+export function DashboardGuard({ children }: { children: ReactNode }) {
   const { user, isHydrated } = useAuth();
   const router = useRouter();
-  const destination = !user ? "/login" : user.accountRole !== role ? dashboardPath(user.accountRole) : null;
+  const destination = !user ? "/login" : null;
 
   useEffect(() => {
     if (isHydrated && destination) router.replace(destination);

@@ -1,6 +1,5 @@
-import { AdminDashboardClient } from "@/components/AdminDashboardClient";
-import { DashboardGuard } from "@/components/DashboardGuard";
+import { redirect } from "next/navigation";
 
 export default function AdminDashboardPage() {
-  return <DashboardGuard role="admin"><AdminDashboardClient /></DashboardGuard>;
+  redirect("/dashboard");
 }
