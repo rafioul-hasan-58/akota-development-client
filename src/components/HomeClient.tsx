@@ -7,7 +7,7 @@ import {
   ArrowDown,
   ArrowRight,
   CalendarCheck2,
-  LogIn,
+  Users,
   ShieldCheck,
   TrendingUp,
 } from "lucide-react";
@@ -46,116 +46,101 @@ export function HomeClient() {
       <Navbar />
 
       <main className="flex-1">
-        {/* Minimal Mobile-First Hero */}
-        <section className="relative isolate mx-auto flex w-full max-w-lg flex-col items-center px-5 pt-9 pb-8 text-center sm:max-w-2xl sm:pt-14 sm:pb-10">
-          {/* Decorative soft sky ring */}
-          <div
-            aria-hidden="true"
-            className="animate-halo-pulse pointer-events-none absolute top-10 left-1/2 -z-10 h-56 w-56 -translate-x-1/2 rounded-full bg-sky-300/35 blur-3xl sm:h-72 sm:w-72"
-          />
-
-          <div aria-hidden="true" className="hero-orbit pointer-events-none absolute top-8 -z-10 h-64 w-64 rounded-full border border-sky-200/60 sm:h-80 sm:w-80">
-            <span className="absolute top-7 left-7 h-3 w-3 rounded-full bg-sky-300 ring-4 ring-white/80" />
-            <span className="absolute right-5 bottom-10 h-2 w-2 rounded-full bg-blue-400 ring-4 ring-white/80" />
-          </div>
-          {/* Uploaded Brand Logo Card */}
+        <section aria-labelledby="hero-title" className="relative mx-auto grid w-full max-w-5xl items-center gap-10 px-5 py-10 sm:px-6 sm:py-16 lg:grid-cols-[1.15fr_1fr] lg:gap-12 lg:py-20">
           <motion.div
-            initial={{ opacity: 0, scale: 0.9, y: 12 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.55, ease: "easeOut" }}
-            className="relative mb-6"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="flex min-w-0 flex-col items-center text-center lg:items-start lg:text-left"
           >
-            <div className="animate-float-slow rounded-[28px] bg-white p-1.5 shadow-[0_22px_50px_-18px_rgba(14,165,233,0.42)] ring-1 ring-sky-200/90">
-              <div className="relative h-44 w-44 overflow-hidden rounded-[22px] sm:h-52 sm:w-52">
-                <Image
-                  src="/images/akota-logo.jpg"
-                  alt="একতা ডেভেলপমেন্ট গ্রুপ — সঞ্চয় • বিনিয়োগ • উন্নয়ন"
-                  fill
-                  sizes="(max-width: 640px) 176px, 208px"
-                  className="object-cover"
-                  priority
-                />
+            <div className="flex items-center gap-4">
+              <Image
+                src="/images/akota-logo.jpg"
+                alt="একতা ডেভেলপমেন্ট গ্রুপ"
+                width={80}
+                height={80}
+                className="h-20 w-20 rounded-2xl border border-sky-100 bg-white object-cover shadow-sm"
+              />
+              <div className="text-left">
+                <p className="font-bengali text-sm font-semibold text-[#07286d] sm:text-base">একতা ডেভেলপমেন্ট গ্রুপ</p>
+                <p className="mt-1 text-xs font-medium tracking-wide text-sky-700">Small steps. Shared possibilities.</p>
+              </div>
+            </div>
+
+            <h1 id="hero-title" className="mt-7 text-[clamp(1.875rem,5vw,3.5rem)] font-extrabold leading-[1.12] tracking-tight text-[#07286d]">
+              Save Monthly.
+              <br />
+              <span className="text-sky-600">Invest Together.</span>
+            </h1>
+            <p className="mt-5 max-w-md text-base leading-relaxed text-slate-600">
+              Pool your monthly savings with fellow members and invest together
+              in real ventures.
+            </p>
+
+            <div className="mt-7 flex w-full max-w-sm flex-col gap-3 sm:max-w-none sm:flex-row sm:justify-center lg:justify-start">
+              <Link
+                href={isHydrated && user ? dashboardPath(user.accountRole) : "/register"}
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#0a3b9e] px-6 text-sm font-semibold text-white shadow-lg shadow-blue-900/10 transition-colors hover:bg-[#07286d]"
+              >
+                {isHydrated && user ? "Go to Dashboard" : "Become a Member"}
+                <ArrowRight aria-hidden="true" className="h-4 w-4" />
+              </Link>
+              <a
+                href="#how-it-works"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-sky-200 bg-white/80 px-5 text-sm font-semibold text-[#0a3b9e] transition-colors hover:bg-sky-50"
+              >
+                How It Works
+                <ArrowDown aria-hidden="true" className="h-4 w-4" />
+              </a>
+            </div>
+            {(!isHydrated || !user) && (
+              <p className="mt-5 text-sm text-slate-500">
+                Already a shareholder?{" "}
+                <Link href="/login" className="font-semibold text-sky-700 underline decoration-sky-200 underline-offset-4 hover:decoration-sky-600">Log in</Link>
+              </p>
+            )}
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.12 }}
+            className="relative mx-auto w-full max-w-md"
+          >
+            <div aria-hidden="true" className="pointer-events-none absolute -inset-4 -z-10 rounded-full bg-sky-200/40 blur-3xl" />
+            <div className="overflow-hidden rounded-[28px] border border-sky-200/80 bg-white shadow-[0_24px_60px_-30px_rgba(7,40,109,0.25)]">
+              <div className="border-b border-sky-100 px-6 py-5 sm:px-7">
+                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-sky-700">The power of together</p>
+                <h2 className="mt-2 text-xl font-bold tracking-tight text-[#07286d]">Individual savings.<br />Collective possibilities.</h2>
+              </div>
+              <ol className="space-y-0 px-6 py-6 sm:px-7">
+                {[
+                  { icon: CalendarCheck2, title: "Save each month", text: "Build a consistent saving habit." },
+                  { icon: Users, title: "Pool our contributions", text: "Bring members’ savings together." },
+                  { icon: TrendingUp, title: "Invest in real ventures", text: "Put shared capital to work." },
+                ].map((step, index) => {
+                  const Icon = step.icon;
+                  return (
+                    <li key={step.title} className="relative flex gap-4 pb-7 last:pb-0">
+                      {index < 2 && <span aria-hidden="true" className="absolute top-12 bottom-0 left-6 border-l border-dashed border-sky-200" />}
+                      <span className={`relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${index === 2 ? "bg-[#0a3b9e] text-white" : "bg-sky-50 text-sky-600"}`}>
+                        <Icon aria-hidden="true" className="h-5 w-5" strokeWidth={1.8} />
+                      </span>
+                      <div className="pt-0.5">
+                        <h3 className="text-sm font-bold text-[#07286d]">{step.title}</h3>
+                        <p className="mt-1 text-xs leading-relaxed text-slate-500">{step.text}</p>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+              <div className="flex items-center justify-between gap-3 border-t border-sky-100 bg-sky-50/70 px-6 py-4 sm:px-7">
+                <span className="text-xs font-medium text-slate-600">A shared journey, one month at a time.</span>
+                <span aria-hidden="true" className="font-bengali text-sm font-semibold text-sky-700">একতা</span>
               </div>
             </div>
           </motion.div>
-
-          {/* Bengali Motto Pill */}
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.12 }}
-            className="font-bengali inline-flex items-center gap-2 rounded-full border border-sky-200/80 bg-white/90 px-4 py-1 text-[13px] font-semibold text-sky-700 shadow-sm shadow-sky-100"
-          >
-            <span className="h-1.5 w-1.5 rounded-full bg-sky-500" />
-            <span>একতা ডেভেলপমেন্ট গ্রুপ</span>
-          </motion.div>
-
-          {/* Minimal Headline */}
-          <motion.h1
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="mt-4 text-[30px] font-extrabold leading-[1.15] tracking-tight text-[#07286d] sm:text-5xl"
-          >
-            Save Monthly.
-            <br />
-            <span className="hero-gradient bg-gradient-to-r from-sky-500 via-sky-600 to-[#0a4db8] bg-clip-text text-transparent">
-              Invest Together.
-            </span>
-          </motion.h1>
-
-          {/* Short Description */}
-          <motion.p
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.28 }}
-            className="mt-3.5 max-w-sm text-[14.5px] leading-relaxed text-slate-600 sm:max-w-md sm:text-base"
-          >
-            A shareholder-driven financial group where monthly deposits unite
-            into smart collective investments for lasting growth.
-          </motion.p>
-
-          {/* Primary Action */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.36 }}
-            className="mt-6 flex w-full max-w-xs flex-col gap-2.5 sm:max-w-none sm:flex-row sm:justify-center"
-          >
-            {isHydrated && user ? (
-              <Link
-                href={dashboardPath(user.accountRole)}
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-sky-500 to-[#0a4db8] px-7 text-[15px] font-semibold text-white shadow-lg shadow-sky-300/60 transition-all duration-200 hover:brightness-105 active:scale-[0.98]"
-              >
-                <span>Go to Dashboard</span>
-                <ArrowRight className="h-4 w-4" strokeWidth={2.5} />
-              </Link>
-            ) : (
-              <Link
-                href="/login"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-sky-500 to-[#0a4db8] px-7 text-[15px] font-semibold text-white shadow-lg shadow-sky-300/60 transition-all duration-200 hover:brightness-105 active:scale-[0.98]"
-              >
-                <LogIn className="h-4 w-4" strokeWidth={2.3} />
-                <span>Shareholder Login</span>
-              </Link>
-            )}
-
-            <a
-              href="#how-it-works"
-              className="inline-flex h-12 items-center justify-center gap-1.5 rounded-2xl border border-sky-200 bg-white/90 px-6 text-[14.5px] font-semibold text-[#0a3b9e] transition-colors hover:bg-sky-50 active:scale-[0.98]"
-            >
-              <span>See the Cycle</span>
-              <ArrowDown className="h-4 w-4 text-sky-500" />
-            </a>
-          </motion.div>
-          {(!isHydrated || !user) && (
-            <p className="mt-5 text-sm text-slate-500">
-              A shared future starts here.{" "}
-              <Link href="/register" className="font-semibold text-sky-700 underline decoration-sky-200 underline-offset-4 hover:decoration-sky-600">Become a member</Link>
-            </p>
-          )}
         </section>
-
         {/* Signature Animated Deposit -> Pool -> Invest -> Growth Illustration */}
         <CycleIllustration />
 
