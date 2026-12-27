@@ -1,5 +1,7 @@
 "use client";
 
+import { displayStatus, formatNumber } from "@/lib/locale";
+
 import React, { useState } from "react";
 import { BrandBadge } from "@/components/BrandBadge";
 import Link from "next/link";
@@ -41,11 +43,11 @@ const TABS: {
   label: string;
   icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
 }[] = [
-  { id: "overview", label: "Overview", icon: LayoutGrid },
-  { id: "deposits", label: "Deposits", icon: ReceiptText },
-  { id: "activity", label: "Activity", icon: CalendarDays },
-  { id: "investments", label: "Invest", icon: PieChart },
-  { id: "profile", label: "Profile", icon: User },
+  { id: "overview", label: "সারসংক্ষেপ", icon: LayoutGrid },
+  { id: "deposits", label: "জমা", icon: ReceiptText },
+  { id: "activity", label: "কার্যক্রম", icon: CalendarDays },
+  { id: "investments", label: "বিনিয়োগ", icon: PieChart },
+  { id: "profile", label: "প্রোফাইল", icon: User },
 ];
 
 export function DashboardClient() {
@@ -72,24 +74,23 @@ export function DashboardClient() {
           <ShieldCheck className="h-8 w-8" />
         </div>
         <h1 className="mt-4 text-xl font-bold text-[#07286d]">
-          Member Access Only
+          শুধু সদস্যদের জন্য
         </h1>
         <p className="mt-2 text-[14px] text-slate-600">
-          Please log in to view your Akota Development Group shareholder
-          overview, deposits, and investments.
+          আপনার জমা, বিনিয়োগ ও সারসংক্ষেপ দেখতে লগইন করুন।
         </p>
         <div className="mt-6 flex w-full flex-col gap-2.5">
           <Link
             href="/login"
             className="inline-flex h-12 items-center justify-center rounded-2xl bg-gradient-to-r from-sky-500 to-[#0a4db8] text-[14.5px] font-semibold text-white shadow-md shadow-sky-300/50"
           >
-            Login to Portal
+            লগইন করুন
           </Link>
           <Link
             href="/"
             className="inline-flex h-11 items-center justify-center rounded-2xl border border-sky-200 bg-white text-[14px] font-semibold text-[#0a3b9e]"
           >
-            Back to Home
+            হোমে ফিরুন
           </Link>
         </div>
       </div>
@@ -110,26 +111,26 @@ export function DashboardClient() {
         <div className="mx-auto flex min-h-22 max-w-lg items-center justify-between gap-2 px-4">
           {isAdmin && <AdminMenu active={adminTab} onSelect={setAdminTab} />}
           <Link href="/" className="group flex min-w-0 items-center gap-2.5">
-            <span className={isAdmin ? "hidden min-[400px]:block" : ""}><BrandBadge /></span>
-            <div className="leading-tight">
+            <BrandBadge />
+            <div className={isAdmin ? "hidden leading-tight min-[400px]:block" : "leading-tight"}>
               <p className="text-[14px] font-bold text-[#07286d]">
-                Dashboard
+                ড্যাশবোর্ড
               </p>
               <p className="text-[11px] font-medium text-sky-600">
-                {isAdmin ? "Admin" : "Member"} ? {user.id}
+                {isAdmin ? "অ্যাডমিন" : "সদস্য"} · {user.id}
               </p>
             </div>
           </Link>
 
           <div className="flex items-center gap-2">
-          <button type="button" onClick={handleLogout} aria-label="Log out" className="rounded-full bg-rose-50 p-2 text-rose-600 hover:bg-rose-100"><LogOut className="h-4 w-4" /></button>
+          <button type="button" onClick={handleLogout} aria-label="লগআউট" className="rounded-full bg-rose-50 p-2 text-rose-600 hover:bg-rose-100"><LogOut className="h-4 w-4" /></button>
           <Link
             href="/"
-            aria-label="Home"
+            aria-label="হোম"
             className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-3 py-1.5 text-[12px] font-semibold text-sky-700 ring-1 ring-sky-200/70 transition-colors hover:bg-sky-100"
           >
             <Home className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Home</span>
+            <span className="hidden sm:inline">হোম</span>
           </Link>
           </div>
         </div>
@@ -138,11 +139,11 @@ export function DashboardClient() {
       {/* Main Mobile Content Area */}
       <main className="mx-auto w-full max-w-lg px-4 pt-5">
         <div className="mb-3 flex items-center justify-between rounded-2xl bg-sky-50/90 px-3.5 py-2 text-[11.5px] font-medium text-sky-800 ring-1 ring-sky-100">
-          <span>Sample preview data shown for client layout review.</span>
-          <span className="font-semibold text-sky-600">Demo</span>
+          <span>প্রদর্শনের জন্য নমুনা তথ্য দেখানো হচ্ছে।</span>
+          <span className="font-semibold text-sky-600">ডেমো</span>
         </div>
 
-        {isAdmin && <section className="mb-4 hidden rounded-2xl border border-sky-100 bg-white p-4 sm:block"><h2 className="text-sm font-bold text-[#07286d]">Admin tools</h2><div className="mt-3 flex flex-wrap gap-2">{ADMIN_LINKS.map(({ id, label }) => <button key={id} type="button" onClick={() => setAdminTab(id)} aria-pressed={adminTab === id} className={`rounded-xl px-3 py-2 text-xs font-semibold ${adminTab === id ? "bg-[#07286d] text-white" : "bg-sky-50 text-sky-700"}`}>{label}</button>)}</div></section>}
+        {isAdmin && <section className="mb-4 hidden rounded-2xl border border-sky-100 bg-white p-4 sm:block"><h2 className="text-sm font-bold text-[#07286d]">অ্যাডমিন কার্যক্রম</h2><div className="mt-3 flex flex-wrap gap-2">{ADMIN_LINKS.map(({ id, label }) => <button key={id} type="button" onClick={() => setAdminTab(id)} aria-pressed={adminTab === id} className={`rounded-xl px-3 py-2 text-xs font-semibold ${adminTab === id ? "bg-[#07286d] text-white" : "bg-sky-50 text-sky-700"}`}>{label}</button>)}</div></section>}
         {isAdmin && <div hidden={adminTab === null}><AdminDashboardClient key={user.id} tab={adminTab ?? "overview"} setTab={setAdminTab} /></div>}
         <AnimatePresence mode="wait">
           {(!isAdmin || adminTab === null) && activeTab === "overview" && (
@@ -163,28 +164,28 @@ export function DashboardClient() {
                 <div className="relative flex items-start justify-between">
                   <div>
                     <p className="text-[12px] font-medium text-sky-100">
-                      Welcome back, {user.name}
+                      স্বাগতম, {user.name}
                     </p>
                     <h1 className="mt-1 text-[30px] font-extrabold tracking-tight">
                       {formatBDT(totalEquity)}
                     </h1>
                     <p className="mt-0.5 text-[12px] text-sky-100/90">
-                      Total Shareholder Value ({user.shares} Shares)
+                      মোট শেয়ারমূল্য ({formatNumber(user.shares)} শেয়ার)
                     </p>
                   </div>
                   <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-semibold backdrop-blur-sm">
                     <BadgeCheck className="h-3.5 w-3.5" />
-                    Active
+                    সক্রিয়
                   </span>
                 </div>
 
                 <div className="relative mt-5 flex items-center justify-between rounded-2xl bg-white/15 px-3.5 py-2.5 backdrop-blur-sm">
                   <div className="flex items-center gap-2 text-[12.5px]">
                     <CheckCircle2 className="h-4 w-4 text-emerald-300" />
-                    <span>December deposit paid</span>
+                    <span>ডিসেম্বরের জমা পরিশোধিত</span>
                   </div>
                   <span className="text-[11.5px] font-semibold text-sky-100">
-                    Next: {user.nextDueDate}
+                    পরবর্তী: {user.nextDueDate}
                   </span>
                 </div>
               </div>
@@ -196,7 +197,7 @@ export function DashboardClient() {
                     <Wallet className="h-4.5 w-4.5" />
                   </div>
                   <p className="mt-3 text-[11.5px] font-medium text-slate-500">
-                    Total Deposited
+                    মোট জমা
                   </p>
                   <p className="mt-0.5 text-[18px] font-extrabold text-[#07286d]">
                     {formatBDT(user.totalDeposited)}
@@ -208,7 +209,7 @@ export function DashboardClient() {
                     <TrendingUp className="h-4.5 w-4.5" />
                   </div>
                   <p className="mt-3 text-[11.5px] font-medium text-slate-500">
-                    Est. Profit Share
+                    সম্ভাব্য লাভের অংশ
                   </p>
                   <p className="mt-0.5 flex items-center gap-1 text-[18px] font-extrabold text-emerald-600">
                     +{formatBDT(user.estimatedProfit)}
@@ -220,7 +221,7 @@ export function DashboardClient() {
                     <CalendarClock className="h-4.5 w-4.5" />
                   </div>
                   <p className="mt-3 text-[11.5px] font-medium text-slate-500">
-                    Monthly Deposit
+                    মাসিক জমা
                   </p>
                   <p className="mt-0.5 text-[18px] font-extrabold text-[#07286d]">
                     {formatBDT(user.monthlyInstallment)}
@@ -232,10 +233,10 @@ export function DashboardClient() {
                     <PieChart className="h-4.5 w-4.5" />
                   </div>
                   <p className="mt-3 text-[11.5px] font-medium text-slate-500">
-                    Active Pool Size
+                    বর্তমান তহবিল
                   </p>
                   <p className="mt-0.5 text-[18px] font-extrabold text-[#07286d]">
-                    ৳ 58.3L
+                    ৳ ৫৮.৩ লাখ
                   </p>
                 </div>
               </div>
@@ -245,14 +246,14 @@ export function DashboardClient() {
                 <div className="flex items-center justify-between">
                   <div>
                     <h2 className="text-[15px] font-bold text-[#07286d]">
-                      Pool Growth Trend
+                      তহবিল বৃদ্ধির ধারা
                     </h2>
                     <p className="text-[11.5px] text-slate-500">
-                      Last 6 months combined capital
+                      গত ৬ মাসের সম্মিলিত মূলধন
                     </p>
                   </div>
                   <span className="inline-flex items-center gap-0.5 rounded-full bg-sky-50 px-2.5 py-1 text-[11px] font-bold text-sky-600">
-                    +20.9%
+                    +২০.৯%
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </span>
                 </div>
@@ -287,14 +288,14 @@ export function DashboardClient() {
               <div className="rounded-[24px] border border-sky-100 bg-white p-4 shadow-sm shadow-sky-100/60">
                 <div className="mb-3 flex items-center justify-between">
                   <h2 className="text-[15px] font-bold text-[#07286d]">
-                    Recent Deposits
+                    সাম্প্রতিক জমা
                   </h2>
                   <button
                     type="button"
                     onClick={() => selectTab("deposits")}
                     className="text-[12px] font-semibold text-sky-600"
                   >
-                    See all →
+                    সব দেখুন →
                   </button>
                 </div>
                 <div className="space-y-2.5">
@@ -337,7 +338,7 @@ export function DashboardClient() {
                               : "text-amber-600"
                           }`}
                         >
-                          {rec.status}
+                          {displayStatus(rec.status)}
                         </p>
                       </div>
                     </div>
@@ -360,10 +361,10 @@ export function DashboardClient() {
                 <div className="flex items-center justify-between">
                   <div>
                     <h1 className="text-[18px] font-extrabold text-[#07286d]">
-                      Monthly Deposits
+                      মাসিক জমা
                     </h1>
                     <p className="text-[12.5px] text-slate-500">
-                      {user.shares} shares × ৳ 2,000 / month
+                      {formatNumber(user.shares)} শেয়ার · মাসিক কিস্তি
                     </p>
                   </div>
                   <span className="rounded-full bg-sky-100 px-3 py-1 text-[11.5px] font-bold text-sky-700">
@@ -376,13 +377,12 @@ export function DashboardClient() {
                   onClick={() => setDemoNotice((prev) => !prev)}
                   className="mt-4 inline-flex h-11 w-full items-center justify-center rounded-2xl bg-gradient-to-r from-sky-500 to-[#0a4db8] text-[13.5px] font-semibold text-white shadow-md shadow-sky-200 transition-all active:scale-[0.98]"
                 >
-                  Pay January 2027 Installment
+                  জানুয়ারি ২০২৭-এর কিস্তি দিন
                 </button>
 
                 {demoNotice && (
                   <p className="mt-2.5 rounded-xl bg-sky-50 px-3 py-2 text-[12px] text-sky-700 ring-1 ring-sky-200/80">
-                    Payment gateway / receipt submission will connect here in
-                    production.
+                    পেমেন্ট ও রসিদ জমার সুবিধা পরবর্তীতে যুক্ত হবে।
                   </p>
                 )}
               </div>
@@ -401,7 +401,7 @@ export function DashboardClient() {
                         {rec.date} • {rec.method}
                       </p>
                       <p className="mt-0.5 font-mono text-[10.5px] text-slate-400">
-                        Ref: {rec.reference}
+                        রেফারেন্স: {displayStatus(rec.reference)}
                       </p>
                     </div>
                     <div className="text-right">
@@ -415,7 +415,7 @@ export function DashboardClient() {
                             : "bg-amber-50 text-amber-600"
                         }`}
                       >
-                        {rec.status}
+                        {displayStatus(rec.status)}
                       </span>
                     </div>
                   </div>
@@ -435,11 +435,11 @@ export function DashboardClient() {
             >
               <div className="rounded-[24px] bg-gradient-to-br from-sky-500 to-[#0a3b9e] p-5 text-white shadow-lg shadow-sky-200/70">
                 <p className="text-[12px] font-medium text-sky-100">
-                  Collective Invested Capital
+                  সম্মিলিত বিনিয়োগকৃত মূলধন
                 </p>
-                <p className="mt-1 text-[28px] font-extrabold">৳ 58.3 Lakh</p>
+                <p className="mt-1 text-[28px] font-extrabold">৳ ৫৮.৩ লাখ</p>
                 <p className="mt-1 text-[12px] text-sky-100/90">
-                  Diversified across 3 active growth sectors + reserve buffer
+                  ৩টি খাতে বিনিয়োগ এবং সংরক্ষিত তহবিল
                 </p>
               </div>
 
@@ -466,7 +466,7 @@ export function DashboardClient() {
                     <div className="mt-3">
                       <div className="mb-1.5 flex items-center justify-between text-[11.5px] font-semibold">
                         <span className="text-slate-500">
-                          {item.allocationPct}% allocation
+                          {formatNumber(item.allocationPct)}% বরাদ্দ
                         </span>
                         <span className="text-sky-600">
                           {item.expectedReturn}
@@ -496,8 +496,8 @@ export function DashboardClient() {
               transition={{ duration: 0.24 }}
               className="rounded-[26px] border border-sky-100 bg-white p-4 shadow-sm shadow-sky-100/60"
             >
-              <h1 className="text-lg font-extrabold text-[#07286d]">Monthly Deposit Activity</h1>
-              <p className="mt-1 text-xs text-slate-500">Select a month to explore your deposit history.</p>
+              <h1 className="text-lg font-extrabold text-[#07286d]">মাসিক জমার বিবরণ</h1>
+              <p className="mt-1 text-xs text-slate-500">জমার বিবরণ দেখতে একটি মাস বেছে নিন।</p>
               <DepositActivity records={DEPOSIT_HISTORY} />
             </motion.div>
           )}
@@ -524,16 +524,16 @@ export function DashboardClient() {
                   {user.name}
                 </h1>
                 <p className="text-[12.5px] font-medium text-sky-600">
-                  {user.role} • {user.id}
+                  {isAdmin ? "প্রশাসক" : "সদস্য"} • {user.id}
                 </p>
 
                 <div className="mt-5 w-full divide-y divide-sky-100 rounded-2xl bg-sky-50/50 text-left">
                   {[
-                    ["Member Since", user.memberSince],
-                    ["Total Shares", `${user.shares} Active Shares`],
-                    ["Email", user.email],
-                    ["Phone", user.phone],
-                    ["Nominee", user.nominee],
+                    ["সদস্যপদ শুরুর সময়", user.memberSince],
+                    ["মোট শেয়ার", `${formatNumber(user.shares)} শেয়ার`],
+                    ["ইমেইল", user.email],
+                    ["মোবাইল", user.mobileNumber || "দেওয়া হয়নি"],
+                    ["নমিনি", user.nomineeName || "দেওয়া হয়নি"],
                   ].map(([label, val]) => (
                     <div
                       key={label}
@@ -551,7 +551,7 @@ export function DashboardClient() {
                     className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-sky-200 bg-white text-[14px] font-semibold text-[#0a3b9e] hover:bg-sky-50"
                   >
                     <Home className="h-4 w-4" />
-                    <span>Back to Home</span>
+                    <span>হোমে ফিরুন</span>
                   </Link>
                   <button
                     type="button"
@@ -559,7 +559,7 @@ export function DashboardClient() {
                     className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl bg-rose-50 text-[14px] font-semibold text-rose-600 transition-colors hover:bg-rose-100"
                   >
                     <LogOut className="h-4 w-4" />
-                    <span>Log Out</span>
+                    <span>লগআউট</span>
                   </button>
                 </div>
                 </ProfileEditor>
@@ -571,7 +571,7 @@ export function DashboardClient() {
 
       {/* Mobile-Specific Bottom Navigation Bar */}
       <nav
-        aria-label="Dashboard navigation"
+        aria-label="ড্যাশবোর্ড মেনু"
         className="fixed right-0 bottom-0 left-0 z-40 border-t border-sky-100 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg"
       >
         <div className="mx-auto grid max-w-lg grid-cols-5 px-2 py-2">

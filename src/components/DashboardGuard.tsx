@@ -16,7 +16,7 @@ export function DashboardGuard({ children }: { children: ReactNode }) {
   }, [isHydrated, destination, router]);
 
   if (!isHydrated || destination) {
-    return <div role="status" className="flex min-h-screen items-center justify-center text-sm text-sky-700">Loading your portal...</div>;
+    return <div role="status" className="flex min-h-screen items-center justify-center text-sm text-sky-700">আপনার ড্যাশবোর্ড লোড হচ্ছে...</div>;
   }
   return children;
 }

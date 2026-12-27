@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { useInView, useReducedMotion } from "framer-motion";
 import { Coins, Landmark, Pause, Play, TrendingUp, Users } from "lucide-react";
 
+import { formatNumber } from "@/lib/locale";
+
 const STAGE_MS = 3600;
 
 // A small illustrated note stays crisp on mobile and matches the site's palette.
@@ -32,10 +34,10 @@ function flightPoint(stage: number, t: number) {
   return { x: 306 - 252 * t, y: 124 + 212 * t * (1 - t) };
 }
 const STEPS = [
-  { label: "Deposit", title: "Monthly Deposit", bengali: "মাসিক সঞ্চয়", description: "Members contribute their monthly savings to the group account.", icon: Users },
-  { label: "Pool", title: "Shared Capital Pool", bengali: "সম্মিলিত তহবিল", description: "Individual contributions come together as shared capital.", icon: Landmark },
-  { label: "Invest", title: "Collective Investment", bengali: "সম্মিলিত বিনিয়োগ", description: "The group puts pooled capital into real ventures.", icon: TrendingUp },
-  { label: "Share", title: "Back to Members", bengali: "সবার উন্নয়ন", description: "When ventures earn profits, returns can be shared with members or reinvested.", icon: Coins },
+  { label: "জমা", title: "মাসিক জমা", bengali: "মাসিক সঞ্চয়", description: "সদস্যরা মাসিক সঞ্চয় গ্রুপের হিসাবে জমা করেন।", icon: Users },
+  { label: "তহবিল", title: "সম্মিলিত তহবিল", bengali: "সম্মিলিত তহবিল", description: "সবার জমা একত্র হয়ে গড়ে তোলে সম্মিলিত মূলধন।", icon: Landmark },
+  { label: "বিনিয়োগ", title: "সম্মিলিত বিনিয়োগ", bengali: "সম্মিলিত বিনিয়োগ", description: "গ্রুপ সম্মিলিত মূলধন বাস্তব উদ্যোগে বিনিয়োগ করে।", icon: TrendingUp },
+  { label: "বণ্টন", title: "সদস্যদের কাছে ফেরত", bengali: "সবার উন্নয়ন", description: "লাভ হলে তা সদস্যদের মধ্যে বণ্টন বা পুনরায় বিনিয়োগ করা যায়।", icon: Coins },
 ];
 
 export function CycleIllustration() {
@@ -87,17 +89,17 @@ export function CycleIllustration() {
   return (
     <section id="how-it-works" ref={sectionRef} aria-labelledby="cycle-title" className="mx-auto w-full max-w-2xl scroll-mt-24 px-4 pt-6 pb-12 sm:px-6">
       <div className="mb-5 text-center">
-        <span className="text-xs font-bold uppercase tracking-[0.16em] text-sky-700">How It Works</span>
-        <h2 id="cycle-title" className="mt-2 text-2xl font-bold tracking-tight text-[#07286d]">Simple Monthly Cycle</h2>
-        <p className="mt-2 text-sm text-slate-500">Follow the journey of a shared contribution.</p>
+        <span className="text-xs font-bold uppercase tracking-[0.16em] text-sky-700">যেভাবে কাজ করে</span>
+        <h2 id="cycle-title" className="mt-2 text-2xl font-bold tracking-tight text-[#07286d]">সহজ মাসিক চক্র</h2>
+        <p className="mt-2 text-sm text-slate-500">দেখুন আপনার জমা কীভাবে সম্মিলিত উদ্যোগে যুক্ত হয়।</p>
       </div>
 
       <div className="overflow-hidden rounded-[28px] border border-sky-100 bg-white p-4 shadow-[0_18px_45px_-20px_rgba(14,165,233,0.22)] sm:p-6">
         <div className="flex items-center justify-between gap-2 text-xs">
-          <span className="font-semibold text-sky-700">0{active + 1} / 04 · {current.label}</span>
+          <span className="font-semibold text-sky-700">০{formatNumber(active + 1)} / ০৪ · {current.label}</span>
           <button type="button" disabled={!!reducedMotion} onClick={() => setPaused(value => !value)} className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 font-semibold text-sky-700 hover:bg-sky-50 disabled:opacity-60">
             {paused || reducedMotion ? <Play aria-hidden="true" className="h-3.5 w-3.5" /> : <Pause aria-hidden="true" className="h-3.5 w-3.5" />}
-            {reducedMotion ? "Motion reduced" : paused ? "Play cycle" : "Pause cycle"}
+            {reducedMotion ? "অ্যানিমেশন সীমিত" : paused ? "চালু করুন" : "বিরতি দিন"}
           </button>
         </div>
 
@@ -109,7 +111,7 @@ export function CycleIllustration() {
 
           <circle cx="54" cy="95" r="25" fill={active === 0 ? "#e0f2fe" : "white"} stroke={stageColor(0)} strokeWidth="2" />
           <Users x="41" y="82" width="26" height="26" color={active === 0 ? "#0284c7" : "#64748b"} strokeWidth="1.6" />
-          <text x="54" y="52" textAnchor="middle" fill="#475569" fontSize="11" fontWeight="600">Members</text>
+          <text x="54" y="52" textAnchor="middle" fill="#475569" fontSize="11" fontWeight="600">সদস্য</text>
 
           <circle cx="180" cy="95" r="34" fill={active === 1 ? "#e0f2fe" : "white"} stroke={stageColor(1)} strokeWidth="2" />
           {[0, 1, 2].map(index => (
@@ -118,11 +120,11 @@ export function CycleIllustration() {
               <ellipse cx="180" cy={103 - index * 8} rx="14" ry="4" fill={active === 1 ? "#7dd3fc" : "#e2e8f0"} />
             </g>
           ))}
-          <text x="180" y="40" textAnchor="middle" fill="#475569" fontSize="11" fontWeight="600">Shared pool</text>
+          <text x="180" y="40" textAnchor="middle" fill="#475569" fontSize="11" fontWeight="600">যৌথ তহবিল</text>
 
           <rect x="282" y="70" width="48" height="50" rx="14" fill={active === 2 ? "#e0f2fe" : "white"} stroke={stageColor(2)} strokeWidth="2" />
           <Landmark x="293" y="82" width="26" height="26" color={active === 2 ? "#0284c7" : "#64748b"} strokeWidth="1.6" />
-          <text x="306" y="52" textAnchor="middle" fill="#475569" fontSize="11" fontWeight="600">Ventures</text>
+          <text x="306" y="52" textAnchor="middle" fill="#475569" fontSize="11" fontWeight="600">উদ্যোগ</text>
 
           {[0, 1].map(index => {
             // Stagger two notes, with a short hold after they land.
@@ -150,10 +152,10 @@ export function CycleIllustration() {
             <circle cx="180" cy="154" r="14" fill="#e0f2fe" />
             <path d="m 173 154 5 5 9-10" fill="none" stroke="#0284c7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" pathLength="1" strokeDasharray="1" strokeDashoffset={1 - completion} />
           </g>
-          <text x="180" y="216" textAnchor="middle" fill={active === 3 ? "#0284c7" : "#64748b"} fontSize="10">{completion > 0 ? "Cycle complete · ready for the next contribution" : "Contribute → pool → invest → share"}</text>
+          <text x="180" y="216" textAnchor="middle" fill={active === 3 ? "#0284c7" : "#64748b"} fontSize="10">{completion > 0 ? "চক্র সম্পূর্ণ · পরবর্তী জমার প্রস্তুতি" : "জমা → তহবিল → বিনিয়োগ → বণ্টন"}</text>
         </svg>
 
-        <div className="mt-5 grid grid-cols-4 gap-2" role="group" aria-label="Choose a cycle step">
+        <div className="mt-5 grid grid-cols-4 gap-2" role="group" aria-label="চক্রের একটি ধাপ বেছে নিন">
           {STEPS.map((step, index) => {
             const Icon = step.icon;
             return (

@@ -1,10 +1,13 @@
+import type { ProfileUpdates } from "./profile";
 export type AccountRole = "user" | "admin";
 
 export function dashboardPath() {
   return "/dashboard";
 }
 
-export interface DemoMember {
+export interface DemoMember extends Partial<ProfileUpdates> {
+  createdAt?: string;
+  updatedAt?: string;
   accountRole: AccountRole;
   id: string;
   name: string;
@@ -25,24 +28,30 @@ export const DEMO_MEMBER: DemoMember = {
   accountRole: "user",
   id: "AKG-2024-018",
   name: "Rafioul Sourav",
-  role: "Active Shareholder",
+  role: "সক্রিয় শেয়ারহোল্ডার",
   phone: "+880 17XX-XXXXXX",
   email: "member@akotagroup.org",
-  memberSince: "January 2024",
+  memberSince: "জানুয়ারি ২০২৪",
   shares: 2,
   monthlyInstallment: 4000,
   totalDeposited: 144000,
   estimatedProfit: 24800,
   currentMonthPaid: true,
-  nextDueDate: "Jan 10, 2027",
-  nominee: "Family Nominee (100%)",
+  nextDueDate: "১০ জানুয়ারি ২০২৭",
+  nominee: "পারিবারিক নমিনি (১০০%)",
+  mobileNumber: "+880 17XX-XXXXXX",
+  nomineeName: "পারিবারিক নমিনি",
+  purchasedShareCount: 2,
+  monthlyInstallmentAmountPaisa: 400000,
+  membershipNumber: "AKG-2024-018",
 };
 
 export const DEMO_ADMIN: DemoMember = {
   ...DEMO_MEMBER,
   id: "AKG-ADMIN-001",
   name: "Akota Administrator",
-  role: "Administrator",
+  membershipNumber: "AKG-ADMIN-001",
+  role: "প্রশাসক",
   accountRole: "admin",
   email: "admin@akotagroup.org",
 };
@@ -62,61 +71,61 @@ export const DEPOSIT_HISTORY: DepositRecord[] = [
   {
     id: "DEP-2027-01",
     period: "2027-01",
-    month: "January 2027",
+    month: "জানুয়ারি ২০২৭",
     amount: 4000,
     status: "Upcoming",
-    date: "Due Jan 10, 2027",
-    method: "bKash / Bank",
+    date: "শেষ সময় ১০ জানুয়ারি ২০২৭",
+    method: "বিকাশ / ব্যাংক",
     reference: "Pending",
   },
   {
     id: "DEP-2026-12",
     period: "2026-12",
-    month: "December 2026",
+    month: "ডিসেম্বর ২০২৬",
     amount: 4000,
     status: "Paid",
-    date: "Dec 06, 2026",
-    method: "bKash",
+    date: "৬ ডিসেম্বর ২০২৬",
+    method: "বিকাশ",
     reference: "TXN9K42A1",
   },
   {
     id: "DEP-2026-11",
     period: "2026-11",
-    month: "November 2026",
+    month: "নভেম্বর ২০২৬",
     amount: 4000,
     status: "Paid",
-    date: "Nov 05, 2026",
-    method: "City Bank",
+    date: "৫ নভেম্বর ২০২৬",
+    method: "সিটি ব্যাংক",
     reference: "TXN8P19M7",
   },
   {
     id: "DEP-2026-10",
     period: "2026-10",
-    month: "October 2026",
+    month: "অক্টোবর ২০২৬",
     amount: 4000,
     status: "Paid",
-    date: "Oct 08, 2026",
-    method: "bKash",
+    date: "৮ অক্টোবর ২০২৬",
+    method: "বিকাশ",
     reference: "TXN7D83Q4",
   },
   {
     id: "DEP-2026-09",
     period: "2026-09",
-    month: "September 2026",
+    month: "সেপ্টেম্বর ২০২৬",
     amount: 4000,
     status: "Paid",
-    date: "Sep 04, 2026",
-    method: "Nagad",
+    date: "৪ সেপ্টেম্বর ২০২৬",
+    method: "নগদ",
     reference: "TXN6W22C8",
   },
   {
     id: "DEP-2026-08",
     period: "2026-08",
-    month: "August 2026",
+    month: "আগস্ট ২০২৬",
     amount: 4000,
     status: "Paid",
-    date: "Aug 07, 2026",
-    method: "City Bank",
+    date: "৭ আগস্ট ২০২৬",
+    method: "সিটি ব্যাংক",
     reference: "TXN5R61Z2",
   },
 ];
@@ -134,51 +143,51 @@ export interface InvestmentItem {
 export const PORTFOLIO_INVESTMENTS: InvestmentItem[] = [
   {
     id: "INV-01",
-    sector: "Land & Real Estate",
+    sector: "জমি ও আবাসন",
     allocationPct: 42,
-    amount: "৳ 24.5L",
+    amount: "৳ ২৪.৫ লাখ",
     status: "Active",
-    expectedReturn: "14–18% / yr",
-    note: "Joint plot acquisition in growth corridor",
+    expectedReturn: "১৪–১৮% / বছর",
+    note: "উন্নয়নশীল এলাকায় যৌথভাবে জমি ক্রয়",
   },
   {
     id: "INV-02",
-    sector: "Trade & Commerce",
+    sector: "ব্যবসা ও বাণিজ্য",
     allocationPct: 26,
-    amount: "৳ 15.2L",
+    amount: "৳ ১৫.২ লাখ",
     status: "Growing",
-    expectedReturn: "12–16% / yr",
-    note: "Short-cycle wholesale & retail partnerships",
+    expectedReturn: "১২–১৬% / বছর",
+    note: "স্বল্পমেয়াদি পাইকারি ও খুচরা ব্যবসায় অংশীদারত্ব",
   },
   {
     id: "INV-03",
-    sector: "Agro & Fishery",
+    sector: "কৃষি ও মৎস্য",
     allocationPct: 20,
-    amount: "৳ 11.6L",
+    amount: "৳ ১১.৬ লাখ",
     status: "Active",
-    expectedReturn: "11–15% / yr",
-    note: "Seasonal farming and sustainable harvest pool",
+    expectedReturn: "১১–১৫% / বছর",
+    note: "মৌসুমি চাষাবাদ ও টেকসই উৎপাদন",
   },
   {
     id: "INV-04",
-    sector: "Liquidity Reserve",
+    sector: "সংরক্ষিত তহবিল",
     allocationPct: 12,
-    amount: "৳ 7.0L",
+    amount: "৳ ৭.০ লাখ",
     status: "Reserve",
-    expectedReturn: "Safe Buffer",
-    note: "Emergency & member withdrawal safety fund",
+    expectedReturn: "সংরক্ষিত অর্থ",
+    note: "জরুরি প্রয়োজন ও সদস্যদের উত্তোলনের তহবিল",
   },
 ];
 
 export const MONTHLY_GROWTH_BARS = [
-  { label: "Jul", value: 46, pool: "৳ 48.2L" },
-  { label: "Aug", value: 54, pool: "৳ 50.1L" },
-  { label: "Sep", value: 63, pool: "৳ 52.0L" },
-  { label: "Oct", value: 72, pool: "৳ 54.4L" },
-  { label: "Nov", value: 84, pool: "৳ 56.3L" },
-  { label: "Dec", value: 96, pool: "৳ 58.3L" },
+  { label: "জুলাই", value: 46, pool: "৳ ৪৮.২ লাখ" },
+  { label: "আগস্ট", value: 54, pool: "৳ ৫০.১ লাখ" },
+  { label: "সেপ্টেম্বর", value: 63, pool: "৳ ৫২.০ লাখ" },
+  { label: "অক্টোবর", value: 72, pool: "৳ ৫৪.৪ লাখ" },
+  { label: "নভেম্বর", value: 84, pool: "৳ ৫৬.৩ লাখ" },
+  { label: "ডিসেম্বর", value: 96, pool: "৳ ৫৮.৩ লাখ" },
 ];
 
 export function formatBDT(amount: number): string {
-  return `৳ ${amount.toLocaleString("en-IN")}`;
+  return `৳ ${amount.toLocaleString("bn-BD", { maximumFractionDigits: 2 })}`;
 }

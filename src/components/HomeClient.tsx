@@ -19,21 +19,21 @@ import { dashboardPath } from "@/lib/mock-data";
 const PILLARS = [
   {
     icon: CalendarCheck2,
-    title: "Monthly Saving",
+    title: "মাসিক সঞ্চয়",
     bengali: "সঞ্চয়",
-    text: "Consistent monthly shareholder deposits",
+    text: "সদস্যদের নিয়মিত মাসিক জমা",
   },
   {
     icon: TrendingUp,
-    title: "Smart Investing",
+    title: "পরিকল্পিত বিনিয়োগ",
     bengali: "বিনিয়োগ",
-    text: "Pooled capital placed in real ventures",
+    text: "বাস্তব উদ্যোগে সম্মিলিত মূলধন",
   },
   {
     icon: ShieldCheck,
-    title: "Shared Growth",
+    title: "সম্মিলিত উন্নয়ন",
     bengali: "উন্নয়ন",
-    text: "Transparent records & member progress",
+    text: "স্বচ্ছ হিসাব ও সদস্যদের অগ্রগতি",
   },
 ];
 
@@ -63,18 +63,17 @@ export function HomeClient() {
               />
               <div className="text-left">
                 <p className="font-bengali text-sm font-semibold text-[#07286d] sm:text-base">একতা ডেভেলপমেন্ট গ্রুপ</p>
-                <p className="mt-1 text-xs font-medium tracking-wide text-sky-700">Small steps. Shared possibilities.</p>
+                <p className="mt-1 text-xs font-medium tracking-wide text-sky-700">ছোট পদক্ষেপে সম্মিলিত সম্ভাবনা।</p>
               </div>
             </div>
 
-            <h1 id="hero-title" className="mt-7 text-[clamp(1.875rem,5vw,3.5rem)] font-extrabold leading-[1.12] tracking-tight text-[#07286d]">
-              Save Monthly.
+            <h1 id="hero-title" className="mt-7 text-[clamp(1.875rem,5vw,3.5rem)] font-extrabold leading-[1.35] tracking-tight text-[#07286d]">
+              প্রতি মাসে সঞ্চয়।
               <br />
-              <span className="text-sky-600">Invest Together.</span>
+              <span className="text-sky-600">একসঙ্গে বিনিয়োগ।</span>
             </h1>
             <p className="mt-5 max-w-md text-base leading-relaxed text-slate-600">
-              Pool your monthly savings with fellow members and invest together
-              in real ventures.
+              সদস্যদের সঙ্গে মাসিক সঞ্চয় একত্র করুন এবং বাস্তব উদ্যোগে একসঙ্গে বিনিয়োগ করুন।
             </p>
 
             <div className="mt-7 flex w-full max-w-sm flex-col gap-3 sm:max-w-none sm:flex-row sm:justify-center lg:justify-start">
@@ -82,21 +81,21 @@ export function HomeClient() {
                 href={isHydrated && user ? dashboardPath() : "/register"}
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#0a3b9e] px-6 text-sm font-semibold text-white shadow-lg shadow-blue-900/10 transition-colors hover:bg-[#07286d]"
               >
-                {isHydrated && user ? "Go to Dashboard" : "Become a Member"}
+                {isHydrated && user ? "ড্যাশবোর্ডে যান" : "সদস্য হোন"}
                 <ArrowRight aria-hidden="true" className="h-4 w-4" />
               </Link>
               <a
                 href="#how-it-works"
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-sky-200 bg-white/80 px-5 text-sm font-semibold text-[#0a3b9e] transition-colors hover:bg-sky-50"
               >
-                How It Works
+                যেভাবে কাজ করে
                 <ArrowDown aria-hidden="true" className="h-4 w-4" />
               </a>
             </div>
             {(!isHydrated || !user) && (
               <p className="mt-5 text-sm text-slate-500">
-                Already a shareholder?{" "}
-                <Link href="/login" className="font-semibold text-sky-700 underline decoration-sky-200 underline-offset-4 hover:decoration-sky-600">Log in</Link>
+                ইতিমধ্যে সদস্য?{" "}
+                <Link href="/login" className="font-semibold text-sky-700 underline decoration-sky-200 underline-offset-4 hover:decoration-sky-600">লগইন</Link>
               </p>
             )}
           </motion.div>
@@ -110,14 +109,14 @@ export function HomeClient() {
             <div aria-hidden="true" className="pointer-events-none absolute -inset-4 -z-10 rounded-full bg-sky-200/40 blur-3xl" />
             <div className="overflow-hidden rounded-[28px] border border-sky-200/80 bg-white shadow-[0_24px_60px_-30px_rgba(7,40,109,0.25)]">
               <div className="border-b border-sky-100 px-6 py-5 sm:px-7">
-                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-sky-700">The power of together</p>
-                <h2 className="mt-2 text-xl font-bold tracking-tight text-[#07286d]">Individual savings.<br />Collective possibilities.</h2>
+                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-sky-700">একতার শক্তি</p>
+                <h2 className="mt-2 text-xl font-bold tracking-tight text-[#07286d]">নিজের সঞ্চয়।<br />সবার সম্ভাবনা।</h2>
               </div>
               <ol className="space-y-0 px-6 py-6 sm:px-7">
                 {[
-                  { icon: CalendarCheck2, title: "Save each month", text: "Build a consistent saving habit." },
-                  { icon: Users, title: "Pool our contributions", text: "Bring members’ savings together." },
-                  { icon: TrendingUp, title: "Invest in real ventures", text: "Put shared capital to work." },
+                  { icon: CalendarCheck2, title: "প্রতি মাসে সঞ্চয় করুন", text: "নিয়মিত সঞ্চয়ের অভ্যাস গড়ুন।" },
+                  { icon: Users, title: "সবার জমা একত্র করুন", text: "সদস্যদের সঞ্চয়ে গড়ুন যৌথ তহবিল।" },
+                  { icon: TrendingUp, title: "বাস্তব উদ্যোগে বিনিয়োগ", text: "সম্মিলিত মূলধন কাজে লাগান।" },
                 ].map((step, index) => {
                   const Icon = step.icon;
                   return (
@@ -135,7 +134,7 @@ export function HomeClient() {
                 })}
               </ol>
               <div className="flex items-center justify-between gap-3 border-t border-sky-100 bg-sky-50/70 px-6 py-4 sm:px-7">
-                <span className="text-xs font-medium text-slate-600">A shared journey, one month at a time.</span>
+                <span className="text-xs font-medium text-slate-600">প্রতি মাসে একসঙ্গে এগিয়ে চলা।</span>
                 <span aria-hidden="true" className="font-bengali text-sm font-semibold text-sky-700">একতা</span>
               </div>
             </div>
@@ -182,9 +181,9 @@ export function HomeClient() {
       <footer className="border-t border-sky-100 bg-white/70">
         <div className="mx-auto flex max-w-lg flex-col items-center justify-between gap-2 px-4 py-5 text-center sm:max-w-5xl sm:flex-row sm:px-6">
           <p className="text-[12.5px] font-medium text-slate-500">
-            © 2026{" "}
+            © ২০২৬{" "}
             <span className="font-semibold text-[#07286d]">
-              Akota Development Group
+              একতা ডেভেলপমেন্ট গ্রুপ
             </span>
           </p>
           <p className="font-bengali text-[12px] font-medium text-sky-600">

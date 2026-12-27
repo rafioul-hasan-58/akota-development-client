@@ -18,9 +18,9 @@ const siliguri = Hind_Siliguri({
 });
 
 export const metadata: Metadata = {
-  title: "Akota Development Group — Savings · Investment · Development",
+  title: "একতা ডেভেলপমেন্ট গ্রুপ — সঞ্চয় · বিনিয়োগ · উন্নয়ন",
   description:
-    "Member portal and overview for Akota Development Group (একতা ডেভেলপমেন্ট গ্রুপ). Shareholders deposit monthly and invest together for sustainable collective growth.",
+    "একতা ডেভেলপমেন্ট গ্রুপের সদস্য পোর্টাল। নিয়মিত সঞ্চয় ও সম্মিলিত বিনিয়োগে সবার উন্নয়ন।",
 };
 
 export const viewport: Viewport = {
@@ -36,7 +36,7 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="bn"
       className={`${jakarta.variable} ${siliguri.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col text-[#0b2447] selection:bg-sky-200 selection:text-[#07286d]">

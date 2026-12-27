@@ -3,6 +3,9 @@
 import React, { createContext, useContext, useSyncExternalStore } from "react";
 import { DEMO_ADMIN, DEMO_MEMBER, type DemoMember } from "@/lib/mock-data";
 
+import { validProfile, type ProfileUpdates } from "@/lib/profile";
+export type { ProfileUpdates } from "@/lib/profile";
+
 const STORAGE_KEY = "akota_member_session_v1";
 const listeners = new Set<() => void>();
 
@@ -48,7 +51,7 @@ function getHydratedServerSnapshot(): boolean {
 
 const emptySubscribe = () => () => {};
 
-export type ProfileUpdates = Pick<DemoMember, "name" | "email" | "phone" | "nominee">;
+
 
 interface AuthContextValue {
   user: DemoMember | null;
@@ -78,7 +81,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const parsed = JSON.parse(rawSession) as DemoMember;
       if (parsed?.id && typeof parsed.name === "string" && typeof parsed.email === "string") {
         // Older demo sessions predate the explicit account role.
-        user = { ...DEMO_MEMBER, ...parsed, accountRole: parsed.accountRole === "admin" ? "admin" : "user" };
+        user = { ...DEMO_MEMBER, ...parsed, mobileNumber: parsed.mobileNumber === undefined ? parsed.phone : parsed.mobileNumber, nomineeName: parsed.nomineeName === undefined ? parsed.nominee : parsed.nomineeName, purchasedShareCount: parsed.purchasedShareCount === undefined ? parsed.shares : parsed.purchasedShareCount, monthlyInstallmentAmountPaisa: parsed.monthlyInstallmentAmountPaisa === undefined ? Math.round(parsed.monthlyInstallment * 100) : parsed.monthlyInstallmentAmountPaisa, membershipNumber: parsed.membershipNumber === undefined ? parsed.id : parsed.membershipNumber, accountRole: parsed.accountRole === "admin" ? "admin" : "user" };
       }
     } catch {
       user = null;
@@ -94,6 +97,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           ...account,
           email: trimmed.includes("@") ? trimmed : account.email,
           phone: !trimmed.includes("@") ? trimmed : account.phone,
+          mobileNumber: !trimmed.includes("@") ? trimmed : account.mobileNumber,
         }
       : account;
 
@@ -108,13 +112,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const updateProfile = (updates: ProfileUpdates) => {
     if (!user) return false;
-    const name = updates.name.trim();
-    const email = updates.email.trim();
-    const phone = updates.phone.trim();
-    const nominee = updates.nominee.trim();
-    if (!name || !email || !phone || !nominee) return false;
+    if (!validProfile(updates)) return false;
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...user, name, email, phone, nominee }));
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...user, ...updates,
+        name: updates.name.trim(), email: updates.email.trim(),
+        phone: updates.mobileNumber ?? "", nominee: updates.nomineeName ?? "",
+        shares: updates.purchasedShareCount ?? 0,
+        monthlyInstallment: (updates.monthlyInstallmentAmountPaisa ?? 0) / 100,
+        updatedAt: new Date().toISOString(),
+      }));
     } catch {
       return false;
     }
