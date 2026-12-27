@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { BrandBadge } from "@/components/BrandBadge";
 import Link from "next/link";
 import { ArrowRight, LogIn } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
@@ -16,32 +16,16 @@ export function Navbar({ compact = false }: NavbarProps) {
   return (
     <header className="sticky top-0 z-40 w-full border-b border-sky-100/80 bg-white/80 backdrop-blur-lg">
       <div
-        className={`mx-auto flex h-16 items-center justify-between px-4 sm:px-6 ${
+        className={`mx-auto flex h-22 items-center justify-between px-4 sm:px-6 ${
           compact ? "max-w-lg" : "max-w-5xl"
         }`}
       >
         <Link
           href="/"
-          className="group flex items-center gap-2.5 focus:outline-none"
+          aria-label="Akota Development Group home"
+          className="group inline-flex shrink-0 rounded-full"
         >
-          <div className="relative h-9 w-9 overflow-hidden rounded-xl ring-1 ring-sky-200/80 shadow-sm shadow-sky-200/50 transition-transform duration-200 group-active:scale-95">
-            <Image
-              src="/images/akota-logo.jpg"
-              alt="Akota Development Group logo"
-              fill
-              sizes="36px"
-              className="object-cover"
-              priority
-            />
-          </div>
-          <div className="flex flex-col leading-tight">
-            <span className="text-[15px] font-bold tracking-tight text-[#07286d]">
-              Akota Group
-            </span>
-            <span className="font-bengali text-[10.5px] font-medium text-sky-600">
-              সঞ্চয় • বিনিয়োগ • উন্নয়ন
-            </span>
-          </div>
+          <BrandBadge />
         </Link>
 
         {/* Minimal nav action: Login or Go to Dashboard */}

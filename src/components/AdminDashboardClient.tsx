@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LayoutGrid, Users, ReceiptText, PieChart, LogOut, Search, ArrowUpRight } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
+import { BrandBadge } from "@/components/BrandBadge";
 import { formatBDT, PORTFOLIO_INVESTMENTS } from "@/lib/mock-data";
 
 const INITIAL_MEMBERS = [
@@ -54,7 +55,7 @@ export function AdminDashboardClient() {
     <div className="min-h-screen pb-10">
       <header className="sticky top-0 z-30 border-b border-sky-100 bg-white/95 backdrop-blur-lg">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
-          <Link href="/" className="font-extrabold tracking-tight text-[#07286d]">Akota <span className="ml-1 rounded-lg bg-sky-100 px-2 py-1 text-xs text-sky-700">Admin</span></Link>
+          <Link href="/" className="group flex items-center gap-3 font-extrabold tracking-tight text-[#07286d]"><BrandBadge /><span className="rounded-lg bg-sky-100 px-2 py-1 text-xs text-sky-700">Admin</span></Link>
           <button type="button" onClick={() => { logout(); router.replace("/login"); }} className="inline-flex items-center gap-2 rounded-xl bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-700"><LogOut className="h-4 w-4" /> Log out</button>
         </div>
       </header>

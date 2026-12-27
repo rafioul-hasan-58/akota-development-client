@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Pencil, Save, UserRound } from "lucide-react";
 import { useAuth, type ProfileUpdates } from "@/components/AuthProvider";
 
@@ -11,7 +11,7 @@ const FIELDS = [
   { name: "nominee", label: "Nominee", type: "text", autoComplete: "off", maxLength: 150 },
 ] as const;
 
-export function ProfileEditor() {
+export function ProfileEditor({ children }: { children: ReactNode }) {
   const { user, updateProfile } = useAuth();
   const [editing, setEditing] = useState(false);
   const [message, setMessage] = useState("");
@@ -21,7 +21,7 @@ export function ProfileEditor() {
   function closeEditor() {
     setEditing(false);
     setError("");
-    triggerRef.current?.focus();
+    requestAnimationFrame(() => triggerRef.current?.focus());
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -48,17 +48,17 @@ export function ProfileEditor() {
   if (!user) return null;
 
   return (
-    <div className="mt-5 w-full text-left">
-      <button ref={triggerRef} type="button" aria-expanded={editing} aria-controls="profile-update-form" onClick={() => {
-        if (editing) { closeEditor(); return; }
+    <div className="flex w-full flex-col items-center">
+      {!editing && <button ref={triggerRef} type="button" aria-label="Update profile" title="Update profile" onClick={() => {
         setMessage("");
         setError("");
         setEditing(true);
-      }} className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-sky-500 to-[#0a4db8] text-sm font-semibold text-white shadow-md shadow-sky-200 hover:brightness-105">
-        <Pencil className="h-4 w-4" />{editing ? "Close editor" : "Update Profile"}
-      </button>
+      }} className="absolute top-3 right-3 inline-flex h-11 w-11 items-center justify-center rounded-full text-sky-700 transition-colors hover:bg-sky-50">
+        <Pencil aria-hidden="true" className="h-4 w-4" />
+      </button>}
+      {!editing && children}
       {message && <p role="status" className="mt-3 rounded-xl bg-emerald-50 p-3 text-xs leading-relaxed text-emerald-700">{message}</p>}
-      {editing && <form id="profile-update-form" onSubmit={handleSubmit} className="mt-4 space-y-4 rounded-2xl border border-sky-100 bg-sky-50/40 p-4">
+      {editing && <form id="profile-update-form" onSubmit={handleSubmit} className="w-full space-y-4 text-left">
         <div className="flex items-start gap-3 border-b border-sky-100 pb-4">
           <span className="rounded-xl bg-sky-100 p-2 text-sky-700"><UserRound className="h-5 w-5" /></span>
           <div><h2 className="text-sm font-bold text-[#07286d]">Personal information</h2><p className="mt-1 text-xs leading-relaxed text-slate-500">Update your contact and nominee details.</p></div>

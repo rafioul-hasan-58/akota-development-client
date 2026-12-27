@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import Image from "next/image";
+import { BrandBadge } from "@/components/BrandBadge";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -102,20 +102,12 @@ export function DashboardClient() {
     <div className="min-h-screen pb-24">
       {/* Compact Mobile-First Header */}
       <header className="sticky top-0 z-30 border-b border-sky-100/80 bg-white/85 backdrop-blur-lg">
-        <div className="mx-auto flex h-16 max-w-lg items-center justify-between px-4">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="relative h-9 w-9 overflow-hidden rounded-xl ring-1 ring-sky-200">
-              <Image
-                src="/images/akota-logo.jpg"
-                alt="Akota Development Group"
-                fill
-                sizes="36px"
-                className="object-cover"
-              />
-            </div>
+        <div className="mx-auto flex min-h-22 max-w-lg items-center justify-between gap-2 px-4">
+          <Link href="/" className="group flex min-w-0 items-center gap-2.5">
+            <BrandBadge />
             <div className="leading-tight">
               <p className="text-[14px] font-bold text-[#07286d]">
-                Shareholder Dashboard
+                Shareholder
               </p>
               <p className="text-[11px] font-medium text-sky-600">
                 ID: {user.id}
@@ -510,7 +502,8 @@ export function DashboardClient() {
               transition={{ duration: 0.24 }}
               className="space-y-4"
             >
-              <div className="flex flex-col items-center rounded-[26px] border border-sky-100 bg-white p-6 text-center shadow-sm shadow-sky-100/60">
+              <div className="relative flex flex-col items-center rounded-[26px] border border-sky-100 bg-white p-6 text-center shadow-sm shadow-sky-100/60">
+                <ProfileEditor>
                 <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-[#0a3b9e] text-xl font-extrabold text-white shadow-md shadow-sky-200">
                   {user.name
                     .split(" ")
@@ -543,8 +536,6 @@ export function DashboardClient() {
                   ))}
                 </div>
 
-                <ProfileEditor />
-
                 <div className="mt-5 flex w-full flex-col gap-2.5">
                   <Link
                     href="/"
@@ -562,6 +553,7 @@ export function DashboardClient() {
                     <span>Log Out</span>
                   </button>
                 </div>
+                </ProfileEditor>
               </div>
             </motion.div>
           )}
