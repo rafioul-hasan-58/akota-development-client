@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { Coins, Landmark, TrendingUp, Users } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
+import { Coins, Landmark, Pause, Play, TrendingUp, Users } from "lucide-react";
 
 interface StepItem {
   id: number;
@@ -69,21 +69,29 @@ const MINI_BARS = [
 export function CycleIllustration() {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [interacting, setInteracting] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+  const inView = useInView(sectionRef, { amount: 0.15 });
+  const reducedMotion = useReducedMotion();
+  const playing = inView && !paused && !interacting && !reducedMotion;
 
   useEffect(() => {
-    if (paused) return;
+    if (!playing) return;
     const timer = window.setInterval(() => {
       setActive((prev) => (prev + 1) % CYCLE_STEPS.length);
-    }, 3600);
+    }, 5000);
     return () => window.clearInterval(timer);
-  }, [paused]);
+  }, [playing]);
 
   const current = CYCLE_STEPS[active];
 
   return (
     <section
       id="how-it-works"
-      className="mx-auto w-full max-w-lg px-4 pt-6 pb-10 sm:max-w-2xl sm:px-6"
+      ref={sectionRef}
+      data-motion-paused={!playing}
+      aria-label="How membership works"
+      className="cycle-section mx-auto w-full max-w-lg scroll-mt-20 px-4 pt-6 pb-10 sm:max-w-2xl sm:px-6"
     >
       <div className="mb-5 text-center">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-100/90 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-sky-700">
@@ -100,8 +108,12 @@ export function CycleIllustration() {
       {/* Main animated visual canvas */}
       <div
         className="relative overflow-hidden rounded-[28px] border border-sky-100 bg-white/95 p-4 shadow-[0_18px_45px_-20px_rgba(14,165,233,0.28)] sm:p-6"
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(false)}
+        onMouseEnter={() => setInteracting(true)}
+        onMouseLeave={() => setInteracting(false)}
+        onFocusCapture={() => setInteracting(true)}
+        onBlurCapture={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setInteracting(false);
+        }}
       >
         {/* Subtle sky corner wash */}
         <div
@@ -206,12 +218,12 @@ export function CycleIllustration() {
               fill="#0ea5e9"
               stroke="#ffffff"
               strokeWidth="1.5"
-              animate={{
+              animate={playing ? {
                 cx: [74, 114, 142],
                 cy: [64, 72, 94],
                 opacity: [0, 1, 0],
                 scale: [0.8, 1.1, 0.7],
-              }}
+              } : { opacity: 0 }}
               transition={{
                 duration: 2.1,
                 repeat: Infinity,
@@ -224,11 +236,11 @@ export function CycleIllustration() {
               fill="#0284c7"
               stroke="#ffffff"
               strokeWidth="1.5"
-              animate={{
+              animate={playing ? {
                 cx: [74, 108, 138],
                 cy: [108, 108, 108],
                 opacity: [0, 1, 0],
-              }}
+              } : { opacity: 0 }}
               transition={{
                 duration: 2.1,
                 repeat: Infinity,
@@ -242,11 +254,11 @@ export function CycleIllustration() {
               fill="#0a4db8"
               stroke="#ffffff"
               strokeWidth="1.5"
-              animate={{
+              animate={playing ? {
                 cx: [74, 114, 142],
                 cy: [152, 144, 122],
                 opacity: [0, 1, 0],
-              }}
+              } : { opacity: 0 }}
               transition={{
                 duration: 2.1,
                 repeat: Infinity,
@@ -261,11 +273,11 @@ export function CycleIllustration() {
               fill="#0a4db8"
               stroke="#ffffff"
               strokeWidth="1.5"
-              animate={{
+              animate={playing ? {
                 cx: [222, 244, 264],
                 cy: [108, 108, 108],
                 opacity: [0, 1, 0],
-              }}
+              } : { opacity: 0 }}
               transition={{
                 duration: 1.7,
                 repeat: Infinity,
@@ -280,11 +292,11 @@ export function CycleIllustration() {
               fill="#38bdf8"
               stroke="#ffffff"
               strokeWidth="1.5"
-              animate={{
+              animate={playing ? {
                 cx: [300, 232, 160, 92, 62],
                 cy: [148, 186, 198, 186, 174],
                 opacity: [0, 1, 1, 1, 0],
-              }}
+              } : { opacity: 0 }}
               transition={{
                 duration: 2.9,
                 repeat: Infinity,
@@ -307,7 +319,7 @@ export function CycleIllustration() {
                   stroke={active === 0 ? "#0ea5e9" : "#bae6fd"}
                   strokeWidth={active === 0 ? 2.5 : 1.5}
                   animate={
-                    active === 0
+                    playing && active === 0
                       ? { scale: [1, 1.08, 1] }
                       : { scale: 1 }
                   }
@@ -344,7 +356,7 @@ export function CycleIllustration() {
                 r="41"
                 fill="#e0f2fe"
                 opacity="0.65"
-                animate={{ scale: active === 1 ? [1, 1.12, 1] : [1, 1.04, 1] }}
+                animate={{ scale: playing ? (active === 1 ? [1, 1.12, 1] : [1, 1.04, 1]) : 1 }}
                 transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
                 style={{ transformOrigin: "180px 108px" }}
               />
@@ -363,7 +375,7 @@ export function CycleIllustration() {
                 height="16"
                 fill="#7dd3fc"
                 opacity="0.3"
-                animate={{ y: [120, 102, 120] }}
+                animate={{ y: playing ? [120, 102, 120] : 110 }}
                 transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut" }}
                 style={{ clipPath: "circle(32px at 180px 108px)" }}
               />
@@ -403,7 +415,7 @@ export function CycleIllustration() {
                 fill="#ffffff"
                 stroke={active === 2 ? "#0a4db8" : "#bae6fd"}
                 strokeWidth={active === 2 ? 2.5 : 1.5}
-                animate={active === 2 ? { scale: [1, 1.04, 1] } : { scale: 1 }}
+                animate={playing && active === 2 ? { scale: [1, 1.04, 1] } : { scale: 1 }}
                 transition={{ duration: 2, repeat: active === 2 ? Infinity : 0 }}
                 style={{ transformOrigin: "300px 107px" }}
               />
@@ -420,13 +432,13 @@ export function CycleIllustration() {
                   rx="2.5"
                   fill="url(#barGrad)"
                   animate={{
-                    height: [bar.h * 0.55, bar.h, bar.h * 0.85, bar.h],
-                    y: [
+                    height: playing ? [bar.h * 0.55, bar.h, bar.h * 0.85, bar.h] : bar.h,
+                    y: playing ? [
                       133 - bar.h * 0.55,
                       133 - bar.h,
                       133 - bar.h * 0.85,
                       133 - bar.h,
-                    ],
+                    ] : 133 - bar.h,
                   }}
                   transition={{
                     duration: 2.8,
@@ -443,8 +455,8 @@ export function CycleIllustration() {
                 stroke="#0ea5e9"
                 strokeWidth="2.4"
                 strokeLinecap="round"
-                initial={{ pathLength: 0.2 }}
-                animate={{ pathLength: [0.3, 1, 1] }}
+                initial={false}
+                animate={{ pathLength: playing ? [0.3, 1, 1] : 1 }}
                 transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut" }}
               />
               <polygon points="328,74 319,76 325,84" fill="#0ea5e9" />
@@ -479,6 +491,8 @@ export function CycleIllustration() {
               <button
                 key={step.id}
                 type="button"
+                aria-pressed={isActive}
+                aria-controls="cycle-detail"
                 onClick={() => {
                   setActive(idx);
                   setPaused(true);
@@ -499,13 +513,13 @@ export function CycleIllustration() {
                     ? "Invest"
                     : "Grow"}
                 </span>
-                {isActive && !paused && (
+                {isActive && playing && (
                   <motion.div
                     key={`progress-${active}`}
-                    className="absolute bottom-0 left-0 h-[3px] bg-white/80"
-                    initial={{ width: "0%" }}
-                    animate={{ width: "100%" }}
-                    transition={{ duration: 3.6, ease: "linear" }}
+                    className="absolute bottom-0 left-0 h-[3px] w-full origin-left bg-white/80"
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: 1 }}
+                    transition={{ duration: 5, ease: "linear" }}
                   />
                 )}
               </button>
@@ -513,18 +527,24 @@ export function CycleIllustration() {
           })}
         </div>
 
+        <div className="mt-3 flex justify-end">
+          <button type="button" onClick={() => setPaused(!paused)} disabled={!!reducedMotion} aria-label={paused ? "Play cycle" : "Pause cycle"} className="inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-xs font-semibold text-sky-700 hover:bg-sky-50 disabled:opacity-60">
+            {paused || reducedMotion ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
+            {reducedMotion ? "Motion reduced" : paused ? "Play cycle" : "Pause cycle"}
+          </button>
+        </div>
         {/* Active step detail card */}
-        <div className="mt-4 min-h-[104px]">
+        <div id="cycle-detail" className="mt-1 min-h-[156px] sm:min-h-[128px]">
           <AnimatePresence mode="wait">
             <motion.div
               key={current.id}
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: reducedMotion ? 0 : 10 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
+              exit={{ opacity: 0, y: reducedMotion ? 0 : -8 }}
               transition={{ duration: 0.28, ease: "easeOut" }}
               className="rounded-2xl border border-sky-100 bg-sky-50/60 p-4"
             >
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <span className="rounded-md bg-white px-2 py-0.5 text-[10.5px] font-bold text-sky-600 ring-1 ring-sky-200">
                     {current.tag}
@@ -564,7 +584,7 @@ export function CycleIllustration() {
                         ? "bg-gradient-to-t from-[#0a3b9e] to-sky-400"
                         : "bg-gradient-to-t from-sky-500 to-sky-300"
                     }`}
-                    initial={{ height: 0 }}
+                    initial={{ height: reducedMotion ? `${bar.h}%` : 0 }}
                     whileInView={{ height: `${bar.h}%` }}
                     viewport={{ once: true, amount: 0.4 }}
                     transition={{

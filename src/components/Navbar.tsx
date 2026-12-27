@@ -44,7 +44,8 @@ export function Navbar({ compact = false }: NavbarProps) {
         </Link>
 
         {/* Minimal nav action: Login or Go to Dashboard */}
-        <div className="flex items-center">
+        <div className="flex items-center gap-3">
+          {isHydrated && !user && <Link href="/register" className="text-[13px] font-semibold text-sky-700 hover:underline">Register</Link>}
           {!isHydrated ? (
             <div className="h-9 w-20 rounded-full bg-sky-100/70 animate-pulse" />
           ) : user ? (

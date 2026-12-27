@@ -111,3 +111,40 @@ body {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Keep entrance transforms separate from the floating brand card. */
+@keyframes orbit {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes gradientDrift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes cardEntrance {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.hero-orbit { animation: orbit 36s linear infinite; }
+.hero-gradient { background-size: 200% 100%; animation: gradientDrift 8s ease-in-out infinite; }
+.auth-card { animation: cardEntrance 450ms ease-out both; }
+
+.cycle-section[data-motion-paused="true"] * {
+  animation-play-state: paused;
+}
+
+:focus-visible {
+  outline: 3px solid #0284c7;
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

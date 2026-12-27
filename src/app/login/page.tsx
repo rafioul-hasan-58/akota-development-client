@@ -12,7 +12,6 @@ import {
   EyeOff,
   Lock,
   Mail,
-  Sparkles,
 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 
@@ -20,8 +19,8 @@ export default function LoginPage() {
   const router = useRouter();
   const { user, login } = useAuth();
 
-  const [identifier, setIdentifier] = useState("member@akotagroup.org");
-  const [password, setPassword] = useState("••••••••");
+  const [identifier, setIdentifier] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -39,12 +38,6 @@ export default function LoginPage() {
     setError("");
     setSubmitting(true);
     login(identifier);
-    router.push("/dashboard");
-  };
-
-  const handleDemoLogin = () => {
-    setSubmitting(true);
-    login();
     router.push("/dashboard");
   };
 
@@ -90,6 +83,7 @@ export default function LoginPage() {
             <h1 className="mt-4 text-[22px] font-extrabold tracking-tight text-[#07286d]">
               Shareholder Login
             </h1>
+            <p className="mt-2 text-sm text-slate-500">Welcome back. Grow together with Akota.</p>
             <p className="font-bengali mt-0.5 text-[13px] font-medium text-sky-600">
               একতা ডেভেলপমেন্ট গ্রুপ
             </p>
@@ -110,7 +104,9 @@ export default function LoginPage() {
                   type="text"
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
-                  placeholder="member@akotagroup.org"
+                  placeholder="Email or phone number"
+                  autoComplete="username"
+                  required
                   className="h-12 w-full rounded-2xl border border-sky-200/90 bg-sky-50/40 pr-4 pl-10 text-[14px] text-[#07286d] placeholder:text-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-sky-100"
                 />
               </div>
@@ -131,6 +127,8 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter password"
+                  autoComplete="current-password"
+                  required
                   className="h-12 w-full rounded-2xl border border-sky-200/90 bg-sky-50/40 pr-11 pl-10 text-[14px] text-[#07286d] placeholder:text-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-sky-100"
                 />
                 <button
@@ -149,7 +147,7 @@ export default function LoginPage() {
             </div>
 
             {error && (
-              <p className="rounded-xl bg-rose-50 px-3 py-2 text-[12.5px] font-medium text-rose-600">
+              <p role="alert" className="rounded-xl bg-rose-50 px-3 py-2 text-[12.5px] font-medium text-rose-600">
                 {error}
               </p>
             )}
@@ -164,26 +162,11 @@ export default function LoginPage() {
             </button>
           </form>
 
-          <div className="my-5 flex items-center gap-3">
-            <div className="h-px flex-1 bg-sky-100" />
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              Preview Mode
-            </span>
-            <div className="h-px flex-1 bg-sky-100" />
-          </div>
-
-          <button
-            type="button"
-            onClick={handleDemoLogin}
-            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-2xl border border-sky-200 bg-sky-50/70 text-[13.5px] font-semibold text-[#0a3b9e] transition-colors hover:bg-sky-100/80 active:scale-[0.98]"
-          >
-            <Sparkles className="h-4 w-4 text-sky-500" />
-            <span>Continue as Demo Shareholder</span>
-          </button>
-
-          <p className="mt-4 text-center text-[11.5px] leading-relaxed text-slate-400">
-            Client UI preview using local session state. Connect your backend
-            auth endpoint to enable live member accounts.
+          <p className="mt-6 border-t border-sky-100 pt-5 text-center text-sm text-slate-500">
+            New to Akota Group?{" "}
+            <Link href="/register" className="font-semibold text-sky-700 hover:underline">
+              Create an account
+            </Link>
           </p>
         </motion.div>
       </main>

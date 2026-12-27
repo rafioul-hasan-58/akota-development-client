@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { MotionConfig, motion } from "framer-motion";
 import {
   ArrowDown,
   ArrowRight,
@@ -40,26 +40,31 @@ export function HomeClient() {
   const { user, isHydrated } = useAuth();
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <MotionConfig reducedMotion="user">
+    <div className="home-page flex min-h-screen flex-col">
       <Navbar />
 
       <main className="flex-1">
         {/* Minimal Mobile-First Hero */}
-        <section className="relative mx-auto flex w-full max-w-lg flex-col items-center px-5 pt-9 pb-8 text-center sm:max-w-2xl sm:pt-14 sm:pb-10">
+        <section className="relative isolate mx-auto flex w-full max-w-lg flex-col items-center px-5 pt-9 pb-8 text-center sm:max-w-2xl sm:pt-14 sm:pb-10">
           {/* Decorative soft sky ring */}
           <div
             aria-hidden="true"
             className="animate-halo-pulse pointer-events-none absolute top-10 left-1/2 -z-10 h-56 w-56 -translate-x-1/2 rounded-full bg-sky-300/35 blur-3xl sm:h-72 sm:w-72"
           />
 
+          <div aria-hidden="true" className="hero-orbit pointer-events-none absolute top-8 -z-10 h-64 w-64 rounded-full border border-sky-200/60 sm:h-80 sm:w-80">
+            <span className="absolute top-7 left-7 h-3 w-3 rounded-full bg-sky-300 ring-4 ring-white/80" />
+            <span className="absolute right-5 bottom-10 h-2 w-2 rounded-full bg-blue-400 ring-4 ring-white/80" />
+          </div>
           {/* Uploaded Brand Logo Card */}
           <motion.div
             initial={{ opacity: 0, scale: 0.9, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ duration: 0.55, ease: "easeOut" }}
-            className="animate-float-slow relative mb-6"
+            className="relative mb-6"
           >
-            <div className="rounded-[28px] bg-white p-1.5 shadow-[0_22px_50px_-18px_rgba(14,165,233,0.42)] ring-1 ring-sky-200/90">
+            <div className="animate-float-slow rounded-[28px] bg-white p-1.5 shadow-[0_22px_50px_-18px_rgba(14,165,233,0.42)] ring-1 ring-sky-200/90">
               <div className="relative h-44 w-44 overflow-hidden rounded-[22px] sm:h-52 sm:w-52">
                 <Image
                   src="/images/akota-logo.jpg"
@@ -93,7 +98,7 @@ export function HomeClient() {
           >
             Save Monthly.
             <br />
-            <span className="bg-gradient-to-r from-sky-500 via-sky-600 to-[#0a4db8] bg-clip-text text-transparent">
+            <span className="hero-gradient bg-gradient-to-r from-sky-500 via-sky-600 to-[#0a4db8] bg-clip-text text-transparent">
               Invest Together.
             </span>
           </motion.h1>
@@ -142,6 +147,12 @@ export function HomeClient() {
               <ArrowDown className="h-4 w-4 text-sky-500" />
             </a>
           </motion.div>
+          {(!isHydrated || !user) && (
+            <p className="mt-5 text-sm text-slate-500">
+              A shared future starts here.{" "}
+              <Link href="/register" className="font-semibold text-sky-700 underline decoration-sky-200 underline-offset-4 hover:decoration-sky-600">Become a member</Link>
+            </p>
+          )}
         </section>
 
         {/* Signature Animated Deposit -> Pool -> Invest -> Growth Illustration */}
@@ -158,6 +169,7 @@ export function HomeClient() {
                   initial={{ opacity: 0, y: 14 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.3 }}
+                  whileHover={{ y: -5 }}
                   transition={{ duration: 0.4, delay: idx * 0.08 }}
                   className="flex flex-col items-center rounded-2xl border border-sky-100 bg-white/90 px-2.5 py-4 text-center shadow-sm shadow-sky-100/70"
                 >
@@ -195,5 +207,6 @@ export function HomeClient() {
         </div>
       </footer>
     </div>
+    </MotionConfig>
   );
 }
