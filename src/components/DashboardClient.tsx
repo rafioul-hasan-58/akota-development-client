@@ -545,23 +545,6 @@ export function DashboardClient() {
                   ))}
                 </div>
 
-                <div className="mt-5 flex w-full flex-col gap-2.5">
-                  <Link
-                    href="/"
-                    className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-sky-200 bg-white text-[14px] font-semibold text-[#0a3b9e] hover:bg-sky-50"
-                  >
-                    <Home className="h-4 w-4" />
-                    <span>হোমে ফিরুন</span>
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl bg-rose-50 text-[14px] font-semibold text-rose-600 transition-colors hover:bg-rose-100"
-                  >
-                    <LogOut className="h-4 w-4" />
-                    <span>লগআউট</span>
-                  </button>
-                </div>
                 </ProfileEditor>
               </div>
             </motion.div>
