@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { DepositActivity } from "@/components/DepositActivity";
+import { ProfileEditor } from "@/components/ProfileEditor";
 import {
   DEPOSIT_HISTORY,
   MONTHLY_GROWTH_BARS,
@@ -534,13 +535,15 @@ export function DashboardClient() {
                   ].map(([label, val]) => (
                     <div
                       key={label}
-                      className="flex items-center justify-between px-4 py-3 text-[13px]"
+                      className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1 px-4 py-3 text-[13px]"
                     >
                       <span className="font-medium text-slate-500">{label}</span>
-                      <span className="font-semibold text-[#07286d]">{val}</span>
+                      <span className="min-w-0 break-words font-semibold text-[#07286d] [overflow-wrap:anywhere]">{val}</span>
                     </div>
                   ))}
                 </div>
+
+                <ProfileEditor />
 
                 <div className="mt-5 flex w-full flex-col gap-2.5">
                   <Link

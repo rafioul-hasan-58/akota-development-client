@@ -48,11 +48,14 @@ function getHydratedServerSnapshot(): boolean {
 
 const emptySubscribe = () => () => {};
 
+export type ProfileUpdates = Pick<DemoMember, "name" | "email" | "phone" | "nominee">;
+
 interface AuthContextValue {
   user: DemoMember | null;
   isHydrated: boolean;
   login: (identifier?: string, role?: AccountRole) => boolean;
   logout: () => void;
+  updateProfile: (updates: ProfileUpdates) => boolean;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -102,6 +105,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return true;
   };
 
+  const updateProfile = (updates: ProfileUpdates) => {
+    if (!user) return false;
+    const name = updates.name.trim();
+    const email = updates.email.trim();
+    const phone = updates.phone.trim();
+    const nominee = updates.nominee.trim();
+    if (!name || !email || !phone || !nominee) return false;
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...user, name, email, phone, nominee }));
+    } catch {
+      return false;
+    }
+    emitChange();
+    return true;
+  };
+
   const logout = () => {
     try {
       window.localStorage.removeItem(STORAGE_KEY);
@@ -112,7 +131,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, isHydrated, login, logout }}>
+    <AuthContext.Provider value={{ user, isHydrated, login, logout, updateProfile }}>
       {children}
     </AuthContext.Provider>
   );
