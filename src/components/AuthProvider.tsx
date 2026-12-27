@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useSyncExternalStore } from "react";
-import { DEMO_MEMBER, type DemoMember } from "@/lib/mock-data";
+import { DEMO_ADMIN, DEMO_MEMBER, type AccountRole, type DemoMember } from "@/lib/mock-data";
 
 const STORAGE_KEY = "akota_member_session_v1";
 const listeners = new Set<() => void>();
@@ -15,7 +15,7 @@ function emitChange() {
 function subscribe(listener: () => void) {
   listeners.add(listener);
   const handleStorage = (event: StorageEvent) => {
-    if (event.key === STORAGE_KEY) {
+    if (event.key === STORAGE_KEY || event.key === null) {
       listener();
     }
   };
@@ -51,7 +51,7 @@ const emptySubscribe = () => () => {};
 interface AuthContextValue {
   user: DemoMember | null;
   isHydrated: boolean;
-  login: (identifier?: string) => void;
+  login: (identifier?: string, role?: AccountRole) => boolean;
   logout: () => void;
 }
 
@@ -73,30 +73,33 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   if (rawSession) {
     try {
       const parsed = JSON.parse(rawSession) as DemoMember;
-      if (parsed?.id) {
-        user = parsed;
+      if (parsed?.id && typeof parsed.name === "string" && typeof parsed.email === "string") {
+        // Older demo sessions predate the explicit account role.
+        user = { ...DEMO_MEMBER, ...parsed, accountRole: parsed.accountRole === "admin" ? "admin" : "user" };
       }
     } catch {
       user = null;
     }
   }
 
-  const login = (identifier?: string) => {
+  const login = (identifier?: string, role: AccountRole = "user") => {
     const trimmed = identifier?.trim();
+    const account = role === "admin" ? DEMO_ADMIN : DEMO_MEMBER;
     const sessionUser: DemoMember = trimmed
       ? {
-          ...DEMO_MEMBER,
-          email: trimmed.includes("@") ? trimmed : DEMO_MEMBER.email,
-          phone: !trimmed.includes("@") ? trimmed : DEMO_MEMBER.phone,
+          ...account,
+          email: trimmed.includes("@") ? trimmed : account.email,
+          phone: !trimmed.includes("@") ? trimmed : account.phone,
         }
-      : DEMO_MEMBER;
+      : account;
 
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(sessionUser));
     } catch {
-      // Ignore storage access issues
+      return false;
     }
     emitChange();
+    return true;
   };
 
   const logout = () => {

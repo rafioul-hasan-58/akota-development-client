@@ -1,5 +1,16 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Demo dashboards
+
+Open `/login` and choose **Demo user** or **Demo admin**. Alternatively, select a role and enter any nonempty email/phone and password. Passwords are not saved or verified.
+
+- `/dashboard`: shareholder overview, deposit history, investments, and profile.
+- `/admin/dashboard`: summary, searchable members, sample membership activation, deposit approval/rejection, and portfolio overview.
+- Demo sessions persist in browser local storage until logout. Signed-out dashboard visits redirect to login; the wrong dashboard role redirects to the matching dashboard.
+- Admin review changes are in-memory previews and reset when the dashboard unmounts or refreshes. They do not update the shareholder sample records or move funds.
+
+This is a frontend demo, not production authentication or authorization. Server-side identity, access checks, account registration, and payment processing still require a backend.
+
 ## Getting Started
 
 First, run the development server:

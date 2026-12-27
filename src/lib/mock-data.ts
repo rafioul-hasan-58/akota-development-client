@@ -1,4 +1,11 @@
+export type AccountRole = "user" | "admin";
+
+export function dashboardPath(role: AccountRole) {
+  return role === "admin" ? "/admin/dashboard" : "/dashboard";
+}
+
 export interface DemoMember {
+  accountRole: AccountRole;
   id: string;
   name: string;
   role: string;
@@ -15,6 +22,7 @@ export interface DemoMember {
 }
 
 export const DEMO_MEMBER: DemoMember = {
+  accountRole: "user",
   id: "AKG-2024-018",
   name: "Rafioul Sourav",
   role: "Active Shareholder",
@@ -28,6 +36,15 @@ export const DEMO_MEMBER: DemoMember = {
   currentMonthPaid: true,
   nextDueDate: "Jan 10, 2027",
   nominee: "Family Nominee (100%)",
+};
+
+export const DEMO_ADMIN: DemoMember = {
+  ...DEMO_MEMBER,
+  id: "AKG-ADMIN-001",
+  name: "Akota Administrator",
+  role: "Administrator",
+  accountRole: "admin",
+  email: "admin@akotagroup.org",
 };
 
 export interface DepositRecord {

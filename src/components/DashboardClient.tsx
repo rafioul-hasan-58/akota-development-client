@@ -91,7 +91,7 @@ export function DashboardClient() {
 
   const handleLogout = () => {
     logout();
-    router.push("/");
+    router.replace("/login");
   };
 
   return (
@@ -111,7 +111,7 @@ export function DashboardClient() {
             </div>
             <div className="leading-tight">
               <p className="text-[14px] font-bold text-[#07286d]">
-                Akota Portal
+                Shareholder Dashboard
               </p>
               <p className="text-[11px] font-medium text-sky-600">
                 ID: {user.id}
@@ -119,6 +119,8 @@ export function DashboardClient() {
             </div>
           </Link>
 
+          <div className="flex items-center gap-2">
+          <button type="button" onClick={handleLogout} aria-label="Log out" className="rounded-full bg-rose-50 p-2 text-rose-600 hover:bg-rose-100"><LogOut className="h-4 w-4" /></button>
           <Link
             href="/"
             className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-3 py-1.5 text-[12px] font-semibold text-sky-700 ring-1 ring-sky-200/70 transition-colors hover:bg-sky-100"
@@ -126,6 +128,7 @@ export function DashboardClient() {
             <Home className="h-3.5 w-3.5" />
             <span>Home</span>
           </Link>
+          </div>
         </div>
       </header>
 
@@ -558,6 +561,7 @@ export function DashboardClient() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
+                aria-current={isActive ? "page" : undefined}
                 className={`relative flex flex-col items-center gap-1 rounded-2xl py-1.5 transition-colors ${
                   isActive ? "text-sky-600" : "text-slate-400 hover:text-slate-600"
                 }`}

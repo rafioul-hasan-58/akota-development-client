@@ -14,6 +14,7 @@ import {
   Mail,
 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
+import { dashboardPath, type AccountRole } from "@/lib/mock-data";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -24,6 +25,18 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [role, setRole] = useState<AccountRole>("user");
+
+  const signIn = (selectedRole: AccountRole, value?: string) => {
+    setError("");
+    setSubmitting(true);
+    if (!login(value, selectedRole)) {
+      setError("Browser storage is unavailable. Enable site storage and try again.");
+      setSubmitting(false);
+      return;
+    }
+    router.replace(dashboardPath(selectedRole));
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -35,10 +48,7 @@ export default function LoginPage() {
       setError("Please enter your password.");
       return;
     }
-    setError("");
-    setSubmitting(true);
-    login(identifier);
-    router.push("/dashboard");
+    signIn(role, identifier);
   };
 
   return (
@@ -54,7 +64,7 @@ export default function LoginPage() {
         </Link>
         {user && (
           <Link
-            href="/dashboard"
+            href={dashboardPath(user.accountRole)}
             className="text-[13px] font-semibold text-sky-600 hover:underline"
           >
             Go to Dashboard →
@@ -81,7 +91,7 @@ export default function LoginPage() {
               />
             </div>
             <h1 className="mt-4 text-[22px] font-extrabold tracking-tight text-[#07286d]">
-              Shareholder Login
+              {role === "admin" ? "Admin Login" : "Shareholder Login"}
             </h1>
             <p className="mt-2 text-sm text-slate-500">Welcome back. Grow together with Akota.</p>
             <p className="font-bengali mt-0.5 text-[13px] font-medium text-sky-600">
@@ -89,7 +99,25 @@ export default function LoginPage() {
             </p>
           </div>
 
+          <div className="mt-6 rounded-2xl border border-sky-100 bg-sky-50 p-4">
+            <p className="text-sm font-bold text-sky-900">Explore the demo</p>
+            <p className="mt-1 text-xs leading-relaxed text-slate-600">Use a demo account below, or select a role and enter any email or phone and any password. No real account is created.</p>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <button type="button" disabled={submitting} onClick={() => signIn("user")} className="rounded-xl bg-white px-3 py-3 text-sm font-semibold text-sky-800 ring-1 ring-sky-200 disabled:opacity-50">Demo user</button>
+              <button type="button" disabled={submitting} onClick={() => signIn("admin")} className="rounded-xl bg-[#07286d] px-3 py-3 text-sm font-semibold text-white disabled:opacity-50">Demo admin</button>
+            </div>
+          </div>
+
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+            <fieldset className="grid grid-cols-2 gap-2">
+              <legend className="mb-2 text-sm font-semibold text-slate-600">Sign in as</legend>
+              {(["user", "admin"] as const).map((option) => (
+                <label key={option} className={`flex cursor-pointer items-center gap-2 rounded-xl border p-3 text-sm font-semibold ${role === option ? "border-sky-500 bg-sky-50 text-sky-800" : "border-slate-200 text-slate-500"}`}>
+                  <input type="radio" name="role" value={option} checked={role === option} onChange={() => setRole(option)} />
+                  {option === "user" ? "Shareholder" : "Admin"}
+                </label>
+              ))}
+            </fieldset>
             <div>
               <label
                 htmlFor="identifier"

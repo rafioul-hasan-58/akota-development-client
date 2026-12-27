@@ -14,6 +14,7 @@ import {
 import { Navbar } from "@/components/Navbar";
 import { CycleIllustration } from "@/components/CycleIllustration";
 import { useAuth } from "@/components/AuthProvider";
+import { dashboardPath } from "@/lib/mock-data";
 
 const PILLARS = [
   {
@@ -123,7 +124,7 @@ export function HomeClient() {
           >
             {isHydrated && user ? (
               <Link
-                href="/dashboard"
+                href={dashboardPath(user.accountRole)}
                 className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-sky-500 to-[#0a4db8] px-7 text-[15px] font-semibold text-white shadow-lg shadow-sky-300/60 transition-all duration-200 hover:brightness-105 active:scale-[0.98]"
               >
                 <span>Go to Dashboard</span>
