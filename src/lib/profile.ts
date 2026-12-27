@@ -39,3 +39,32 @@ export function validProfile(updates: ProfileUpdates): boolean {
   return !!updates.name.trim() && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(updates.email.trim()) &&
     [updates.purchasedShareCount, updates.monthlyInstallmentAmountPaisa].every(value => value === null || (Number.isInteger(value) && value >= 0 && value <= 2147483647));
 }
+
+export function profilePatch(data: FormData, original: Partial<ProfileUpdates>, admin = false): Partial<Omit<ProfileUpdates, "email">> {
+  const patch: Partial<Omit<ProfileUpdates, "email">> = {};
+  for (const field of PROFILE_TEXT_FIELDS) {
+    if (field.name === "email" || (!admin && field.name === "membershipNumber") || !data.has(field.name)) continue;
+    const raw = String(data.get(field.name) ?? "").trim();
+    const value = ["mobileNumber", "nomineeMobileNumber", "nationalIdNumber"].includes(field.name) ? latinDigits(raw) : raw;
+    const normalized = value || null;
+    if (normalized === (original[field.name] ?? null)) continue;
+    const max = field.type === "textarea" ? 500 : field.name === "membershipNumber" ? 50 : 100;
+    if (field.name === "name" && value.length < 2) throw new Error("নাম অন্তত ২ অক্ষরের হতে হবে।");
+    if (value.length > max) throw new Error(`${field.label}: সর্বোচ্চ ${max} অক্ষর লিখুন।`);
+    if (value && field.type === "tel" && !/^\+?\d{7,15}$/.test(value)) throw new Error(`${field.label}: ৭–১৫টি সংখ্যা লিখুন; শুরুতে + থাকতে পারে।`);
+    if (value && field.name === "nationalIdNumber" && !/^(\d{10}|\d{13}|\d{17})$/.test(value)) throw new Error("জাতীয় পরিচয়পত্র নম্বর ১০, ১৩ বা ১৭ সংখ্যার হতে হবে।");
+    if (field.name === "name") patch.name = value;
+    else patch[field.name] = normalized;
+  }
+  if (admin) {
+    if (data.has("purchasedShareCount")) {
+      const value = parseProfileNumber(String(data.get("purchasedShareCount") ?? ""));
+      if (value !== (original.purchasedShareCount ?? null)) patch.purchasedShareCount = value;
+    }
+    if (data.has("monthlyInstallmentAmount")) {
+      const value = parseProfileNumber(String(data.get("monthlyInstallmentAmount") ?? ""), true);
+      if (value !== (original.monthlyInstallmentAmountPaisa ?? null)) patch.monthlyInstallmentAmountPaisa = value;
+    }
+  }
+  return patch;
+}

@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { authApi, errorMessage, validatePassword } from "@/lib/api";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Eye, EyeOff, UserPlus } from "lucide-react";
@@ -9,22 +11,27 @@ const inputClass = "h-12 w-full rounded-2xl border border-sky-200 bg-sky-50/40 p
 
 export function RegistrationForm() {
   const [showPassword, setShowPassword] = useState(false);
+  const router = useRouter();
+  const [submitting, setSubmitting] = useState(false);
+  const [success, setSuccess] = useState("");
   const [error, setError] = useState("");
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitting) return;
     const form = new FormData(event.currentTarget);
-    if (!String(form.get("name")).trim()) {
-      setError("আপনার পুরো নাম লিখুন।");
-      return;
-    }
-    if (form.get("password") !== form.get("confirmPassword")) {
-      setError("পাসওয়ার্ড দুটি মেলেনি। আবার লিখুন।");
-      return;
-    }
-    // No account service is configured yet. Never store credentials locally
-    // or report a successful registration without creating a real account.
-    setError("অনলাইন নিবন্ধন এখনো চালু হয়নি। সদস্যপদের জন্য একতা গ্রুপের সঙ্গে যোগাযোগ করুন। আপনার তথ্য জমা বা সংরক্ষণ করা হয়নি।");
+    setError(""); setSubmitting(true);
+    try {
+      const name = String(form.get("name") ?? "").trim();
+      const password = String(form.get("password") ?? "");
+      if (name.length < 2 || name.length > 100) throw new Error("নাম ২–১০০ অক্ষরের হতে হবে।");
+      validatePassword(password);
+      if (password !== form.get("confirmPassword")) throw new Error("পাসওয়ার্ড দুটি মেলেনি।");
+      const result = await authApi.register(name, String(form.get("email") ?? ""), password);
+      setSuccess(result.message || "নিবন্ধন হয়েছে। এখন লগইন করুন।");
+      router.replace("/login");
+    } catch (cause) { setError(errorMessage(cause)); }
+    finally { setSubmitting(false); }
   }
 
   return (
@@ -42,21 +49,20 @@ export function RegistrationForm() {
             <p className="mt-2 text-sm leading-relaxed text-slate-500">একতা ডেভেলপমেন্ট গ্রুপের সঙ্গে পথচলা শুরু করুন।</p>
           </div>
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-            <div><label htmlFor="name" className="mb-1.5 block text-sm font-semibold text-slate-600">পূর্ণ নাম (ইংরেজিতে)</label><input id="name" name="name" autoComplete="name" placeholder="আপনার পূর্ণ নাম" required maxLength={100} className={inputClass} /></div>
+            <div><label htmlFor="name" className="mb-1.5 block text-sm font-semibold text-slate-600">পূর্ণ নাম (ইংরেজিতে)</label><input id="name" name="name" autoComplete="name" placeholder="আপনার পূর্ণ নাম" required minLength={2} maxLength={100} className={inputClass} /></div>
             <div><label htmlFor="email" className="mb-1.5 block text-sm font-semibold text-slate-600">ইমেইল ঠিকানা</label><input id="email" name="email" type="email" autoComplete="email" placeholder="you@example.com" required className={inputClass} /></div>
-            <div><label htmlFor="phone" className="mb-1.5 block text-sm font-semibold text-slate-600">মোবাইল নম্বর <span className="font-normal text-slate-400">(ঐচ্ছিক)</span></label><input id="phone" name="phone" type="tel" autoComplete="tel" placeholder="আপনার মোবাইল নম্বর" className={inputClass} /></div>
             <div>
               <label htmlFor="new-password" className="mb-1.5 block text-sm font-semibold text-slate-600">পাসওয়ার্ড</label>
               <div className="relative">
                 <input id="new-password" name="password" type={showPassword ? "text" : "password"} autoComplete="new-password" placeholder="একটি পাসওয়ার্ড তৈরি করুন" required minLength={8} aria-describedby="password-hint" className={`${inputClass} pr-12`} />
                 <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "পাসওয়ার্ড লুকান" : "পাসওয়ার্ড দেখান"} aria-pressed={showPassword} className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-2xl text-slate-500 hover:text-sky-600">{showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button>
               </div>
-              <p id="password-hint" className="mt-1.5 text-xs text-slate-500">অন্তত ৮টি অক্ষর ব্যবহার করুন।</p>
+              <p id="password-hint" className="mt-1.5 text-xs text-slate-500">অন্তত ৮ অক্ষর, সর্বোচ্চ ৭২ UTF-8 বাইট।</p>
             </div>
             <div><label htmlFor="confirm-password" className="mb-1.5 block text-sm font-semibold text-slate-600">পাসওয়ার্ড নিশ্চিত করুন</label><input id="confirm-password" name="confirmPassword" type={showPassword ? "text" : "password"} autoComplete="new-password" placeholder="পাসওয়ার্ড আবার লিখুন" required minLength={8} className={inputClass} /></div>
             {error && <p role="alert" className="rounded-xl bg-rose-50 px-3 py-3 text-sm leading-relaxed text-rose-700">{error}</p>}
-            <button type="submit" className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-sky-500 to-[#0a4db8] text-sm font-semibold text-white shadow-lg shadow-sky-200 transition hover:brightness-110 active:scale-[0.98]">অ্যাকাউন্ট তৈরি করুন <ArrowRight className="h-4 w-4" /></button>
-            <p className="text-center text-xs leading-relaxed text-slate-500">অনলাইন নিবন্ধন শিগগিরই আসছে। এখন অ্যাকাউন্ট তৈরি করা যাচ্ছে না।</p>
+            <button type="submit" disabled={submitting || !!success} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-sky-500 to-[#0a4db8] text-sm font-semibold text-white shadow-lg shadow-sky-200 transition hover:brightness-110 active:scale-[0.98]">{submitting ? "নিবন্ধন হচ্ছে..." : "অ্যাকাউন্ট তৈরি করুন"} <ArrowRight className="h-4 w-4" /></button>
+            {success && <p role="status" className="text-sm text-emerald-700">{success}</p>}
           </form>
           <p className="mt-6 border-t border-sky-100 pt-5 text-center text-sm text-slate-500">ইতিমধ্যে সদস্য? <Link href="/login" className="font-semibold text-sky-700 hover:underline">লগইন</Link></p>
         </div>

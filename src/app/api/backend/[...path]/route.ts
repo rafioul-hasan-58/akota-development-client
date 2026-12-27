@@ -1,0 +1,63 @@
+﻿import { NextRequest, NextResponse } from "next/server";
+
+const COOKIE = "akota_access_token";
+const PUBLIC = new Set(["register", "login", "forgot-password", "send-otp", "verify-otp", "reset-password"]);
+const POST = new Set([...PUBLIC, "change-password", "logout"]);
+const cookieOptions = { httpOnly: true, sameSite: "lax" as const, secure: process.env.NODE_ENV === "production", path: "/" };
+const failure = (status: number, message: string) => NextResponse.json({ success: false, statusCode: status, message }, { status, headers: { "Cache-Control": "no-store" } });
+
+async function proxy(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
+  const { path } = await context.params;
+  const action = path[1];
+  const adminProfile = path.length === 4 && path[1] === "users" && /^[a-f\d]{24}$/i.test(path[2]) && path[3] === "profile";
+  const allowed = path[0] === "auth" && (
+    (path.length === 2 && ((request.method === "POST" && POST.has(action)) || (request.method === "GET" && action === "me") || (request.method === "PATCH" && action === "profile"))) ||
+    (request.method === "PATCH" && adminProfile)
+  );
+  if (!allowed) return failure(404, "এই API পাওয়া যায়নি।");
+  // The browser calls this same-origin proxy; cookies never reach arbitrary hosts.
+  if (request.method !== "GET") {
+    const origin = request.headers.get("origin");
+    if (!origin || origin !== request.nextUrl.origin) return failure(403, "অনুমোদিত উৎস থেকে অনুরোধ করুন।");
+  }
+  const token = request.cookies.get(COOKIE)?.value;
+  if (!PUBLIC.has(action) && !token) return failure(401, "আবার লগইন করুন।");
+  const base = process.env.API_BASE_URL?.trim().replace(/\/+$/, "");
+  if (!base) return failure(503, "API সংযোগ এখনো প্রস্তুত নয়। পরে আবার চেষ্টা করুন।");
+  try {
+    const url = new URL(`${base}/${path.join("/")}`);
+    if (!["https:", "http:"].includes(url.protocol)) return failure(503, "API সংযোগের ঠিকানা সঠিক নয়।");
+    let body: string | undefined;
+    if (request.method !== "GET" && action !== "logout") {
+      if (!request.headers.get("content-type")?.includes("application/json")) return failure(400, "JSON তথ্য পাঠান।");
+      try { body = JSON.stringify(await request.json()); } catch { return failure(400, "অনুরোধের তথ্য সঠিক নয়।"); }
+    }
+    const upstream = await fetch(url, {
+      method: request.method,
+      headers: { "Content-Type": "application/json", ...(!PUBLIC.has(action) && token ? { Authorization: `Bearer ${token}` } : {}) },
+      body, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(15000),
+    });
+    const payload = await upstream.json().catch(() => null);
+    if (!payload || typeof payload.success !== "boolean") return failure(502, "সার্ভার থেকে সঠিক উত্তর পাওয়া যায়নি।");
+    let newToken: string | undefined;
+    if (upstream.ok && payload.success && action === "login") {
+      newToken = payload.data?.accessToken;
+      if (!newToken || typeof newToken !== "string") return failure(502, "লগইনের উত্তর সঠিক নয়।");
+      payload.data = { user: payload.data.user };
+    }
+    const response = NextResponse.json(payload, { status: upstream.status, headers: { "Cache-Control": "no-store" } });
+    const retryAfter = upstream.headers.get("retry-after");
+    if (retryAfter) response.headers.set("Retry-After", retryAfter);
+    if (newToken) response.cookies.set(COOKIE, newToken, cookieOptions);
+    if ((upstream.ok && payload.success && ["logout", "change-password", "reset-password"].includes(action)) || (upstream.status === 401 && (action === "me" || action === "profile" || action === "users" || action === "logout"))) {
+      response.cookies.set(COOKIE, "", { ...cookieOptions, maxAge: 0 });
+    }
+    return response;
+  } catch {
+    return failure(503, "সার্ভারে সংযোগ করা যাচ্ছে না। কিছুক্ষণ পরে চেষ্টা করুন।");
+  }
+}
+
+export const GET = proxy;
+export const POST = proxy;
+export const PATCH = proxy;

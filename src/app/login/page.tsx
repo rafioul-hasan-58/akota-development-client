@@ -14,6 +14,7 @@ import {
   Mail,
 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
+import { errorMessage } from "@/lib/api";
 import { dashboardPath } from "@/lib/mock-data";
 
 export default function LoginPage() {
@@ -27,28 +28,13 @@ export default function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
 
 
-  const signIn = (value: string) => {
-    setError("");
-    setSubmitting(true);
-    if (!login(value)) {
-      setError("ব্রাউজারের স্টোরেজ চালু করে আবার চেষ্টা করুন।");
-      setSubmitting(false);
-      return;
-    }
-    router.replace(dashboardPath());
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!identifier.trim()) {
-      setError("আপনার ইমেইল বা মোবাইল নম্বর লিখুন।");
-      return;
-    }
-    if (!password.trim()) {
-      setError("আপনার পাসওয়ার্ড লিখুন।");
-      return;
-    }
-    signIn(identifier);
+    if (submitting) return;
+    setError(""); setSubmitting(true);
+    try { await login(identifier, password); router.replace(dashboardPath()); }
+    catch (cause) { setError(errorMessage(cause)); }
+    finally { setSubmitting(false); }
   };
 
   return (
@@ -99,28 +85,22 @@ export default function LoginPage() {
             </p>
           </div>
 
-          <div className="mt-6 rounded-2xl border border-sky-100 bg-sky-50 p-4">
-            <p className="text-sm font-bold text-sky-900">ডেমো ব্যবহার করুন</p>
-            <p className="mt-1 text-xs leading-relaxed text-slate-600">যেকোনো পাসওয়ার্ড দিয়ে member@akotagroup.org বা admin@akotagroup.org ব্যবহার করুন। একই লগইনে ভূমিকা অনুযায়ী সুবিধা দেখাবে। এটি শুধু ডেমো।</p>
-
-          </div>
-
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+<form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div>
               <label
                 htmlFor="identifier"
                 className="mb-1.5 block text-[12.5px] font-semibold text-slate-600"
               >
-                ইমেইল বা মোবাইল
+                ইমেইল
               </label>
               <div className="relative">
                 <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-sky-500" />
                 <input
                   id="identifier"
-                  type="text"
+                  type="email"
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
-                  placeholder="ইমেইল বা মোবাইল নম্বর"
+                  placeholder="ইমেইল ঠিকানা"
                   autoComplete="username"
                   required
                   className="h-12 w-full rounded-2xl border border-sky-200/90 bg-sky-50/40 pr-4 pl-10 text-[14px] text-[#07286d] placeholder:text-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-sky-100"
@@ -176,6 +156,7 @@ export default function LoginPage() {
               <span>{submitting ? "লগইন হচ্ছে..." : "লগইন করুন"}</span>
               <ArrowRight className="h-4 w-4" strokeWidth={2.4} />
             </button>
+            <Link href="/forgot-password" className="block text-center text-sm font-semibold text-sky-700">পাসওয়ার্ড ভুলে গেছেন?</Link>
           </form>
 
           <p className="mt-6 border-t border-sky-100 pt-5 text-center text-sm text-slate-500">
