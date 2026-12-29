@@ -1,5 +1,7 @@
 ﻿import { NextRequest, NextResponse } from "next/server";
 
+import { isAllowedRequestOrigin } from "@/lib/request-origin";
+
 const COOKIE = "akota_access_token";
 const PUBLIC = new Set(["register", "login", "forgot-password", "send-otp", "verify-otp", "reset-password"]);
 const POST_ACTIONS = new Set([...PUBLIC, "change-password", "logout"]);
@@ -18,7 +20,7 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
   // The browser calls this same-origin proxy; cookies never reach arbitrary hosts.
   if (request.method !== "GET") {
     const origin = request.headers.get("origin");
-    if (!origin || origin !== request.nextUrl.origin) return failure(403, "অনুমোদিত উৎস থেকে অনুরোধ করুন।");
+    if (!isAllowedRequestOrigin(origin, request.nextUrl.origin, process.env.APP_ALLOWED_ORIGINS)) return failure(403, "অনুমোদিত উৎস থেকে অনুরোধ করুন।");
   }
   const token = request.cookies.get(COOKIE)?.value;
   if (!PUBLIC.has(action) && !token) return failure(401, "আবার লগইন করুন।");
