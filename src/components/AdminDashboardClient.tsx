@@ -2,6 +2,8 @@
 
 import { displayStatus, formatNumber } from "@/lib/locale";
 
+import { MonthlyDeposits } from "./MonthlyDeposits";
+
 import { useState } from "react";
 
 
@@ -30,22 +32,12 @@ export function AdminDashboardClient({ tab, setTab }: { tab: AdminTab; setTab: (
   const [emailUpdates, setEmailUpdates] = useState(true);
   const [savedUpdates, setSavedUpdates] = useState(true);
   const [members, setMembers] = useState(INITIAL_MEMBERS);
-  const [deposits, setDeposits] = useState(INITIAL_DEPOSITS);
+  const [deposits] = useState(INITIAL_DEPOSITS);
   const [search, setSearch] = useState("");
   const [notice, setNotice] = useState("");
   const pending = deposits.filter((deposit) => deposit.status === "Pending");
   const totalDeposited = members.reduce((total, member) => total + member.deposited, 0);
   const filteredMembers = members.filter((member) => `${member.name} ${member.email} ${member.id}`.toLowerCase().includes(search.trim().toLowerCase()));
-
-  function reviewDeposit(id: string, status: "Approved" | "Rejected") {
-    const deposit = deposits.find((item) => item.id === id);
-    if (!deposit || deposit.status !== "Pending") return;
-    setDeposits((items) => items.map((item) => item.id === id ? { ...item, status } : item));
-    if (status === "Approved") {
-      setMembers((items) => items.map((member) => member.id === deposit.memberId ? { ...member, deposited: member.deposited + deposit.amount } : member));
-    }
-    setNotice(`${deposit.reference}: ${displayStatus(status)}। কোনো অর্থ স্থানান্তর হয়নি।`);
-  }
 
   if (user?.accountRole !== "admin") return null;
 
@@ -75,11 +67,7 @@ export function AdminDashboardClient({ tab, setTab }: { tab: AdminTab; setTab: (
           </div>
         </section>}
 
-        {tab === "deposits" && <section className={panel}>
-          <h2 className="text-lg font-bold text-[#07286d]">জমা যাচাই</h2><p className="mt-1 text-sm text-slate-500">জানুয়ারি ২০২৭-এর জমা</p>
-          <div className="mt-5 space-y-3">{deposits.map((deposit) => <article key={deposit.id} className="rounded-2xl border border-sky-100 p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-bold text-[#07286d]">{deposit.name}</h3><p className="mt-1 text-xs text-slate-500">{deposit.method} · {deposit.reference}</p></div><p className="font-extrabold text-[#07286d]">{formatBDT(deposit.amount)}</p></div><div className="mt-4 flex flex-wrap items-center justify-between gap-3"><Status value={deposit.status} />{deposit.status === "Pending" && <div className="flex gap-2"><button type="button" aria-label={`${deposit.reference} প্রত্যাখ্যান করুন`} onClick={() => reviewDeposit(deposit.id, "Rejected")} className="rounded-xl bg-rose-50 px-4 py-2 text-sm font-semibold text-rose-700">প্রত্যাখ্যান</button><button type="button" aria-label={`${deposit.reference} অনুমোদন করুন`} onClick={() => reviewDeposit(deposit.id, "Approved")} className={action}>অনুমোদন</button></div>}</div></article>)}</div>
-          {pending.length === 0 && <p className="mt-5 text-sm font-medium text-emerald-700">সব জমা যাচাই করা হয়েছে।</p>}
-        </section>}
+        {tab === "deposits" && <MonthlyDeposits />}
 
         {tab === "investments" && <section><h2 className="mb-4 text-lg font-bold text-[#07286d]">সম্মিলিত বিনিয়োগ</h2><div className="grid gap-4 md:grid-cols-2">{PORTFOLIO_INVESTMENTS.map((investment) => <article key={investment.id} className={panel}><div className="flex items-start justify-between gap-3"><h3 className="font-bold text-[#07286d]">{investment.sector}</h3><Status value={investment.status} /></div><p className="mt-4 text-2xl font-extrabold text-sky-700">{investment.amount}</p><p className="mt-2 text-sm text-slate-500">{investment.note}</p><div className="mt-5 h-2 overflow-hidden rounded-full bg-sky-100"><div className="h-full rounded-full bg-sky-500" style={{ width: `${investment.allocationPct}%` }} /></div><p className="mt-2 text-xs text-slate-500">{formatNumber(investment.allocationPct)}% বরাদ্দ · {investment.expectedReturn}</p></article>)}</div></section>}
     </div>

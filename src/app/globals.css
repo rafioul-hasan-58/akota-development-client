@@ -140,6 +140,14 @@ body {
   outline-offset: 4px;
 }
 
+@media print {
+  body:has(#deposit-receipt) * { visibility: hidden; }
+  body:has(#deposit-receipt) #deposit-receipt,
+  body:has(#deposit-receipt) #deposit-receipt * { visibility: visible; }
+  #deposit-receipt { position: absolute; inset: 0 auto auto 0; width: 100%; box-shadow: none; border: none; }
+  #deposit-receipt button { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after {

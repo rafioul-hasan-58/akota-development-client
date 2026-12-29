@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { ApiError, authApi, errorMessage, type AdminUpdate, type UserProfile } from "@/lib/api";
 
 export type SessionUser = UserProfile & { accountRole: "user" | "admin" };
-const asSession = (profile: UserProfile): SessionUser => ({ ...profile, accountRole: profile.role === "ADMIN" ? "admin" : "user" });
+const asSession = (profile: UserProfile): SessionUser => ({ ...profile, accountRole: ["ADMIN", "SUPER_ADMIN"].includes(profile.role) ? "admin" : "user" });
 interface AuthContextValue {
   user: SessionUser | null;
   isHydrated: boolean;

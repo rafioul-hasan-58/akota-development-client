@@ -7,7 +7,7 @@ import type { AdminTab } from "@/components/AdminDashboardClient";
 export const ADMIN_LINKS = [
   { id: "overview", label: "প্রশাসনিক সারসংক্ষেপ", icon: LayoutGrid },
   { id: "members", label: "ব্যবহারকারী ব্যবস্থাপনা", icon: Users },
-  { id: "deposits", label: "জমা যাচাই", icon: ReceiptText },
+  { id: "deposits", label: "মাসিক জমা", icon: ReceiptText },
   { id: "investments", label: "গ্রুপের বিনিয়োগ", icon: PieChart },
   { id: "settings", label: "সেটিংস", icon: Settings },
 ] as const;
