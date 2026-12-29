@@ -42,7 +42,7 @@ export const DEMO_MEMBER: DemoMember = {
   mobileNumber: "+880 17XX-XXXXXX",
   nomineeName: "পারিবারিক নমিনি",
   purchasedShareCount: 2,
-  monthlyInstallmentAmountPaisa: 400000,
+  monthlyInstallmentAmount: 400000,
   membershipNumber: "AKG-2024-018",
 };
 
@@ -188,6 +188,7 @@ export const MONTHLY_GROWTH_BARS = [
   { label: "ডিসেম্বর", value: 96, pool: "৳ ৫৮.৩ লাখ" },
 ];
 
-export function formatBDT(amount: number): string {
+export function formatBDT(amount: number | null | undefined): string {
+  if (amount == null || !Number.isFinite(amount)) return "দেওয়া হয়নি";
   return `৳ ${amount.toLocaleString("bn-BD", { maximumFractionDigits: 2 })}`;
 }

@@ -27,10 +27,10 @@ test("rejects excess precision and enforces Prisma Int boundaries", () => {
 });
 
 test("requires name and valid email without requiring optional fields", () => {
-  const profile = { name: "Example Member", email: "member@example.com", purchasedShareCount: null, monthlyInstallmentAmountPaisa: null };
+  const profile = { name: "Example Member", email: "member@example.com", purchasedShareCount: null, monthlyInstallmentAmount: null };
   assert.equal(validProfile(profile), true);
   assert.equal(validProfile({ ...profile, name: " " }), false);
   assert.equal(validProfile({ ...profile, email: "invalid" }), false);
-  assert.equal(validProfile({ ...profile, monthlyInstallmentAmountPaisa: 0.5 }), false);
+  assert.equal(validProfile({ ...profile, monthlyInstallmentAmount: 0.5 }), false);
   assert.equal(validProfile({ ...profile, purchasedShareCount: -1 }), false);
 });

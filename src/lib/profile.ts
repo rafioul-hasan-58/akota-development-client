@@ -17,7 +17,7 @@
 type TextKey = (typeof PROFILE_TEXT_FIELDS)[number]["name"];
 export type ProfileUpdates = { name: string; email: string } & Record<Exclude<TextKey, "name" | "email">, string | null> & {
   purchasedShareCount: number | null;
-  monthlyInstallmentAmountPaisa: number | null;
+  monthlyInstallmentAmount: number | null;
 };
 
 export function latinDigits(value: string): string {
@@ -37,7 +37,7 @@ export function parseProfileNumber(value: string, money = false): number | null 
 
 export function validProfile(updates: ProfileUpdates): boolean {
   return !!updates.name.trim() && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(updates.email.trim()) &&
-    [updates.purchasedShareCount, updates.monthlyInstallmentAmountPaisa].every(value => value === null || (Number.isInteger(value) && value >= 0 && value <= 2147483647));
+    [updates.purchasedShareCount, updates.monthlyInstallmentAmount].every(value => value === null || (Number.isInteger(value) && value >= 0 && value <= 2147483647));
 }
 
 export function profilePatch(data: FormData, original: Partial<ProfileUpdates>, admin = false): Partial<Omit<ProfileUpdates, "email">> {
@@ -63,7 +63,7 @@ export function profilePatch(data: FormData, original: Partial<ProfileUpdates>, 
     }
     if (data.has("monthlyInstallmentAmount")) {
       const value = parseProfileNumber(String(data.get("monthlyInstallmentAmount") ?? ""), true);
-      if (value !== (original.monthlyInstallmentAmountPaisa ?? null)) patch.monthlyInstallmentAmountPaisa = value;
+      if (value !== (original.monthlyInstallmentAmount ?? null)) patch.monthlyInstallmentAmount = value;
     }
   }
   return patch;

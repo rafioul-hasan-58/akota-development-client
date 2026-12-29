@@ -1,8 +1,8 @@
 ﻿import type { ProfileUpdates } from "./profile";
 
 export type UserProfile = ProfileUpdates & { id: string; role: "USER" | "ADMIN"; createdAt: string; updatedAt: string };
-export type PersonalUpdate = Partial<Omit<ProfileUpdates, "email" | "membershipNumber" | "purchasedShareCount" | "monthlyInstallmentAmountPaisa">>;
-export type AdminUpdate = PersonalUpdate & Partial<Pick<ProfileUpdates, "membershipNumber" | "purchasedShareCount" | "monthlyInstallmentAmountPaisa">>;
+export type PersonalUpdate = Partial<Omit<ProfileUpdates, "email" | "membershipNumber" | "purchasedShareCount" | "monthlyInstallmentAmount">>;
+export type AdminUpdate = PersonalUpdate & Partial<Pick<ProfileUpdates, "membershipNumber" | "purchasedShareCount" | "monthlyInstallmentAmount">>;
 export type ApiResponse<T> = { success: boolean; message?: string; data: T; statusCode: number };
 export class ApiError extends Error {
   constructor(message: string, public status: number, public retryAfter = 60) { super(message); }

@@ -1,6 +1,6 @@
 "use client";
 
-import { displayStatus, formatNumber } from "@/lib/locale";
+import { displayDate, displayStatus, formatNumber } from "@/lib/locale";
 
 import React, { useState } from "react";
 import { BrandBadge } from "@/components/BrandBadge";
@@ -97,7 +97,10 @@ export function DashboardClient() {
     );
   }
 
-  const totalEquity = user.totalDeposited + user.estimatedProfit;
+  // The profile API does not provide account balances or payment schedules.
+  const totalEquity = null;
+  const monthlyInstallment = user.monthlyInstallmentAmount == null ? null : user.monthlyInstallmentAmount / 100;
+  const shares = user.purchasedShareCount == null ? "দেওয়া হয়নি" : formatNumber(user.purchasedShareCount);
 
   const handleLogout = () => {
     logout();
@@ -170,7 +173,7 @@ export function DashboardClient() {
                       {formatBDT(totalEquity)}
                     </h1>
                     <p className="mt-0.5 text-[12px] text-sky-100/90">
-                      মোট শেয়ারমূল্য ({formatNumber(user.shares)} শেয়ার)
+                      মোট শেয়ারমূল্য ({shares} শেয়ার)
                     </p>
                   </div>
                   <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-semibold backdrop-blur-sm">
@@ -185,7 +188,7 @@ export function DashboardClient() {
                     <span>ডিসেম্বরের জমা পরিশোধিত</span>
                   </div>
                   <span className="text-[11.5px] font-semibold text-sky-100">
-                    পরবর্তী: {user.nextDueDate}
+                    পরবর্তী: দেওয়া হয়নি
                   </span>
                 </div>
               </div>
@@ -200,7 +203,7 @@ export function DashboardClient() {
                     মোট জমা
                   </p>
                   <p className="mt-0.5 text-[18px] font-extrabold text-[#07286d]">
-                    {formatBDT(user.totalDeposited)}
+                    {formatBDT(null)}
                   </p>
                 </div>
 
@@ -212,7 +215,7 @@ export function DashboardClient() {
                     সম্ভাব্য লাভের অংশ
                   </p>
                   <p className="mt-0.5 flex items-center gap-1 text-[18px] font-extrabold text-emerald-600">
-                    +{formatBDT(user.estimatedProfit)}
+                    {formatBDT(null)}
                   </p>
                 </div>
 
@@ -224,7 +227,7 @@ export function DashboardClient() {
                     মাসিক জমা
                   </p>
                   <p className="mt-0.5 text-[18px] font-extrabold text-[#07286d]">
-                    {formatBDT(user.monthlyInstallment)}
+                    {formatBDT(monthlyInstallment)}
                   </p>
                 </div>
 
@@ -364,11 +367,11 @@ export function DashboardClient() {
                       মাসিক জমা
                     </h1>
                     <p className="text-[12.5px] text-slate-500">
-                      {formatNumber(user.shares)} শেয়ার · মাসিক কিস্তি
+                      {shares} শেয়ার · মাসিক কিস্তি
                     </p>
                   </div>
                   <span className="rounded-full bg-sky-100 px-3 py-1 text-[11.5px] font-bold text-sky-700">
-                    {formatBDT(user.monthlyInstallment)}
+                    {formatBDT(monthlyInstallment)}
                   </span>
                 </div>
 
@@ -529,8 +532,8 @@ export function DashboardClient() {
 
                 <div className="mt-5 w-full divide-y divide-sky-100 rounded-2xl bg-sky-50/50 text-left">
                   {[
-                    ["সদস্যপদ শুরুর সময়", user.memberSince],
-                    ["মোট শেয়ার", `${formatNumber(user.shares)} শেয়ার`],
+                    ["সদস্যপদ শুরুর সময়", displayDate(user.createdAt)],
+                    ["মোট শেয়ার", `${shares} শেয়ার`],
                     ["ইমেইল", user.email],
                     ["মোবাইল", user.mobileNumber || "দেওয়া হয়নি"],
                     ["নমিনি", user.nomineeName || "দেওয়া হয়নি"],
