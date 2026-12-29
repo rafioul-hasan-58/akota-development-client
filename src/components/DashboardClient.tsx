@@ -117,11 +117,11 @@ export function DashboardClient() {
             <BrandBadge />
             <div className={isAdmin ? "hidden leading-tight min-[400px]:block" : "leading-tight"}>
               <p className="text-[14px] font-bold text-[#07286d]">
-                ড্যাশবোর্ড
+                {isAdmin ? "ড্যাশবোর্ড" : "শেয়ারহোল্ডার ড্যাশবোর্ড"}
               </p>
-              <p className="text-[11px] font-medium text-sky-600">
-                {isAdmin ? "অ্যাডমিন" : "সদস্য"} · {user.id}
-              </p>
+              {isAdmin && <p className="text-[11px] font-medium text-sky-600">
+                অ্যাডমিন · {user.id}
+              </p>}
             </div>
           </Link>
 
@@ -512,7 +512,7 @@ export function DashboardClient() {
             >
               <div className="relative flex flex-col items-center rounded-[26px] border border-sky-100 bg-white p-6 text-center shadow-sm shadow-sky-100/60">
                 <ProfileEditor>
-                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-[#0a3b9e] text-xl font-extrabold text-white shadow-md shadow-sky-200">
+                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-[#0a3b9e] text-xl font-extrabold text-white shadow-md shadow-sky-200">
                   {user.name
                     .split(" ")
                     .map((n) => n[0])
