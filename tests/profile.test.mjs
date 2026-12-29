@@ -1,36 +1,18 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseProfileNumber, validProfile } from "../src/lib/profile.ts";
-
-test("stores exact paisa for Bengali and English decimal input", () => {
-  assert.equal(parseProfileNumber("২০০০.৫০", true), 200050);
-  assert.equal(parseProfileNumber("0.29", true), 29);
-  assert.equal(parseProfileNumber(" 12.3 ", true), 1230);
-  assert.equal(parseProfileNumber("০", true), 0);
+import { parseProfileNumber, validProfile, profilePatch } from "../src/lib/profile.ts";
+test("parses whole Bengali and English share counts", () => {
+  assert.equal(parseProfileNumber("১২"), 12); assert.equal(parseProfileNumber("0"), 0); assert.equal(parseProfileNumber(""), null);
+  for (const value of ["-1", "1.5", "1e3", "Infinity", "2147483648"]) assert.throws(() => parseProfileNumber(value));
 });
-
-test("optional numeric fields retain null and shares require whole numbers", () => {
-  assert.equal(parseProfileNumber(""), null);
-  assert.equal(parseProfileNumber(" ", true), null);
-  assert.equal(parseProfileNumber("১২"), 12);
-  for (const value of ["-1", "1.5", "1e3", "abc", "Infinity"]) {
-    assert.throws(() => parseProfileNumber(value));
-  }
-});
-
-test("rejects excess precision and enforces Prisma Int boundaries", () => {
-  assert.equal(parseProfileNumber("21474836.47", true), 2147483647);
-  for (const value of ["21474836.48", "1.001", "-0.01", "1e2"]) {
-    assert.throws(() => parseProfileNumber(value, true));
-  }
-  assert.throws(() => parseProfileNumber("2147483648"));
-});
-
-test("requires name and valid email without requiring optional fields", () => {
-  const profile = { name: "Example Member", email: "member@example.com", purchasedShareCount: null, monthlyInstallmentAmount: null };
+test("requires name, email and a non-null integer share count", () => {
+  const profile = { name: "Member", email: "member@example.com", shares: 1 };
   assert.equal(validProfile(profile), true);
-  assert.equal(validProfile({ ...profile, name: " " }), false);
-  assert.equal(validProfile({ ...profile, email: "invalid" }), false);
-  assert.equal(validProfile({ ...profile, monthlyInstallmentAmount: 0.5 }), false);
-  assert.equal(validProfile({ ...profile, purchasedShareCount: -1 }), false);
+  for (const change of [{ name: " " }, { email: "invalid" }, { shares: null }, { shares: -1 }, { shares: 0.5 }]) assert.equal(validProfile({ ...profile, ...change }), false);
+});
+test("profile edits use renamed fields and protect membership number", () => {
+  const form = new FormData(); form.set("address", "Dhaka"); form.set("nomineePhone", "+8801712345678"); form.set("membershipNumber", "changed"); form.set("shares", "2");
+  assert.deepEqual(profilePatch(form, {}, true), { address: "Dhaka", nomineePhone: "+8801712345678", shares: 2 });
+  assert.deepEqual(profilePatch(form, {}, false), { address: "Dhaka", nomineePhone: "+8801712345678" });
+  form.set("shares", ""); assert.throws(() => profilePatch(form, {}, true));
 });

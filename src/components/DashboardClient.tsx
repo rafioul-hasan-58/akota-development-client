@@ -2,7 +2,7 @@
 
 import { displayDate, displayStatus, formatNumber } from "@/lib/locale";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { BrandBadge } from "@/components/BrandBadge";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -25,12 +25,13 @@ import {
   Wallet,
 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
-import { DepositActivity } from "@/components/DepositActivity";
+import { MemberPayments } from "@/components/MemberPayments";
+import { paymentsApi, type PaymentOverview } from "@/lib/payments";
+import { errorMessage } from "@/lib/api";
 import { AdminMenu, ADMIN_LINKS } from "@/components/AdminMenu";
 import { AdminDashboardClient, type AdminTab } from "@/components/AdminDashboardClient";
 import { ProfileEditor } from "@/components/ProfileEditor";
 import {
-  DEPOSIT_HISTORY,
   MONTHLY_GROWTH_BARS,
   PORTFOLIO_INVESTMENTS,
   formatBDT,
@@ -54,8 +55,16 @@ export function DashboardClient() {
   const router = useRouter();
   const { user, isHydrated, logout } = useAuth();
   const [activeTab, setActiveTab] = useState<TabId>("overview");
-  const [demoNotice, setDemoNotice] = useState(false);
   const [adminTab, setAdminTab] = useState<AdminTab | null>(null);
+  const [overview, setOverview] = useState<PaymentOverview | null>(null);
+  const [paymentError, setPaymentError] = useState("");
+  const paymentUserId = user?.id;
+  useEffect(() => {
+    if (!paymentUserId) return;
+    let cancelled = false;
+    paymentsApi.own(new Date().getFullYear()).then(({ data }) => { if (!cancelled) setOverview(data); }).catch(error => { if (!cancelled) setPaymentError(errorMessage(error)); });
+    return () => { cancelled = true; };
+  }, [paymentUserId]);
   const isAdmin = user?.accountRole === "admin";
   const selectTab = (tab: TabId) => { setAdminTab(null); setActiveTab(tab); };
 
@@ -98,15 +107,19 @@ export function DashboardClient() {
   }
 
   // The profile API does not provide account balances or payment schedules.
-  const totalEquity = null;
-  const monthlyInstallment = user.monthlyInstallmentAmount == null ? null : user.monthlyInstallmentAmount / 100;
-  const shares = user.purchasedShareCount == null ? "দেওয়া হয়নি" : formatNumber(user.purchasedShareCount);
+  const totalEquity = overview?.totalAmount ?? null;
+  const monthlyInstallment = overview ? user.shares * overview.sharePrice : null;
+  const shares = user.shares == null ? "দেওয়া হয়নি" : formatNumber(user.shares);
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     router.replace("/login");
   };
 
+  const paymentRecords = (overview?.months ?? []).flatMap(({ payment }) => payment ? [{
+    id: payment.id, month: new Date(Date.UTC(payment.year, payment.month - 1, 1)).toLocaleDateString("bn-BD", { month: "long", year: "numeric" }),
+    amount: payment.amount + payment.fine, status: "Paid" as const, date: displayDate(payment.paidOn), method: payment.method,
+  }] : []).reverse();
   return (
     <div className="min-h-screen pb-24">
       {/* Compact Mobile-First Header */}
@@ -141,6 +154,7 @@ export function DashboardClient() {
       {/* Main Mobile Content Area */}
       <main className={`mx-auto w-full ${isAdmin && (adminTab === "deposits" || adminTab === "members") ? "max-w-6xl" : "max-w-lg"} px-4 pt-5`}>
 
+        {paymentError && <p role="alert" className="mb-4 text-rose-700">{paymentError}</p>}
         {isAdmin && <section className="mb-4 hidden rounded-2xl border border-sky-100 bg-white p-4 sm:block"><h2 className="text-sm font-bold text-[#07286d]">অ্যাডমিন কার্যক্রম</h2><div className="mt-3 flex flex-wrap gap-2">{ADMIN_LINKS.map(({ id, label }) => <button key={id} type="button" onClick={() => setAdminTab(id)} aria-pressed={adminTab === id} className={`rounded-xl px-3 py-2 text-xs font-semibold ${adminTab === id ? "bg-[#07286d] text-white" : "bg-sky-50 text-sky-700"}`}>{label}</button>)}</div></section>}
         {isAdmin && <div hidden={adminTab === null}><AdminDashboardClient key={user.id} tab={adminTab ?? "overview"} setTab={setAdminTab} /></div>}
         <AnimatePresence mode="wait">
@@ -168,7 +182,7 @@ export function DashboardClient() {
                       {formatBDT(totalEquity)}
                     </h1>
                     <p className="mt-0.5 text-[12px] text-sky-100/90">
-                      মোট শেয়ারমূল্য ({shares} শেয়ার)
+                      এ বছরের পরিশোধ ({shares} শেয়ার)
                     </p>
                   </div>
                   <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-semibold backdrop-blur-sm">
@@ -297,7 +311,7 @@ export function DashboardClient() {
                   </button>
                 </div>
                 <div className="space-y-2.5">
-                  {DEPOSIT_HISTORY.slice(0, 3).map((rec) => (
+                  {paymentRecords.slice(0, 3).map((rec) => (
                     <div
                       key={rec.id}
                       className="flex items-center justify-between rounded-2xl bg-sky-50/55 px-3.5 py-3"
@@ -346,81 +360,7 @@ export function DashboardClient() {
             </motion.div>
           )}
 
-          {(!isAdmin || adminTab === null) && activeTab === "deposits" && (
-            <motion.div
-              key="deposits"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.24 }}
-              className="space-y-4"
-            >
-              <div className="rounded-[24px] border border-sky-100 bg-white p-5 shadow-sm shadow-sky-100/60">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h1 className="text-[18px] font-extrabold text-[#07286d]">
-                      মাসিক জমা
-                    </h1>
-                    <p className="text-[12.5px] text-slate-500">
-                      {shares} শেয়ার · মাসিক কিস্তি
-                    </p>
-                  </div>
-                  <span className="rounded-full bg-sky-100 px-3 py-1 text-[11.5px] font-bold text-sky-700">
-                    {formatBDT(monthlyInstallment)}
-                  </span>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setDemoNotice((prev) => !prev)}
-                  className="mt-4 inline-flex h-11 w-full items-center justify-center rounded-2xl bg-gradient-to-r from-sky-500 to-[#0a4db8] text-[13.5px] font-semibold text-white shadow-md shadow-sky-200 transition-all active:scale-[0.98]"
-                >
-                  জানুয়ারি ২০২৭-এর কিস্তি দিন
-                </button>
-
-                {demoNotice && (
-                  <p className="mt-2.5 rounded-xl bg-sky-50 px-3 py-2 text-[12px] text-sky-700 ring-1 ring-sky-200/80">
-                    পেমেন্ট ও রসিদ জমার সুবিধা পরবর্তীতে যুক্ত হবে।
-                  </p>
-                )}
-              </div>
-
-              <div className="space-y-2.5">
-                {DEPOSIT_HISTORY.map((rec) => (
-                  <div
-                    key={rec.id}
-                    className="flex items-center justify-between rounded-2xl border border-sky-100 bg-white p-4 shadow-sm shadow-sky-100/40"
-                  >
-                    <div>
-                      <p className="text-[14px] font-bold text-[#07286d]">
-                        {rec.month}
-                      </p>
-                      <p className="mt-0.5 text-[11.5px] text-slate-500">
-                        {rec.date} • {rec.method}
-                      </p>
-                      <p className="mt-0.5 font-mono text-[10.5px] text-slate-400">
-                        রেফারেন্স: {displayStatus(rec.reference)}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-[15px] font-extrabold text-[#07286d]">
-                        {formatBDT(rec.amount)}
-                      </p>
-                      <span
-                        className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-[10.5px] font-bold ${
-                          rec.status === "Paid"
-                            ? "bg-emerald-50 text-emerald-600"
-                            : "bg-amber-50 text-amber-600"
-                        }`}
-                      >
-                        {displayStatus(rec.status)}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </motion.div>
-          )}
+          {(!isAdmin || adminTab === null) && activeTab === "deposits" && <MemberPayments />}
 
           {(!isAdmin || adminTab === null) && activeTab === "investments" && (
             <motion.div
@@ -496,7 +436,7 @@ export function DashboardClient() {
             >
               <h1 className="text-lg font-extrabold text-[#07286d]">মাসিক জমার বিবরণ</h1>
               <p className="mt-1 text-xs text-slate-500">জমার বিবরণ দেখতে একটি মাস বেছে নিন।</p>
-              <DepositActivity records={DEPOSIT_HISTORY} />
+              <MemberPayments />
             </motion.div>
           )}
 

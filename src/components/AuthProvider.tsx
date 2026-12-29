@@ -38,10 +38,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Discard former demo sessions; real profiles and credentials are never stored here.
     try { localStorage.removeItem("akota_member_session_v1"); } catch {}
     window.addEventListener("akota:session-expired", clearSession);
-    void reloadProfile();
+    const invalidatePending = () => { version.current++; };
+    const initialLoad = setTimeout(() => { void reloadProfile(); }, 0);
     const onFocus = () => { void reloadProfile(); };
     window.addEventListener("focus", onFocus);
-    return () => { version.current++; window.removeEventListener("akota:session-expired", clearSession); window.removeEventListener("focus", onFocus); };
+    return () => { clearTimeout(initialLoad); invalidatePending(); window.removeEventListener("akota:session-expired", clearSession); window.removeEventListener("focus", onFocus); };
   }, [clearSession, reloadProfile]);
   async function login(email: string, password: string) {
     const request = ++version.current;
@@ -55,8 +56,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     clearSession();
   }
   async function updateProfile(updates: AdminUpdate) {
-    const adminFields = ["purchasedShareCount", "membershipNumber", "monthlyInstallmentAmount"].some(key => Object.hasOwn(updates, key));
-    if (adminFields && user?.role !== "ADMIN") throw new ApiError("Only admins can update shares.", 403);
+    const adminFields = ["shares"].some(key => Object.hasOwn(updates, key));
+    if (adminFields && !["ADMIN", "SUPER_ADMIN"].includes(user?.role ?? "")) throw new ApiError("Only admins can update shares.", 403);
     const result = adminFields && user ? await authApi.updateMember(user.id, updates) : await authApi.updateProfile(updates);
     setUser(asSession(result.data));
     return result.message || "প্রোফাইল হালনাগাদ হয়েছে।";

@@ -1,8 +1,8 @@
 ﻿import type { ProfileUpdates } from "./profile";
 
-export type UserProfile = ProfileUpdates & { id: string; role: "USER" | "ADMIN" | "SUPER_ADMIN"; createdAt: string; updatedAt: string };
-export type PersonalUpdate = Partial<Omit<ProfileUpdates, "email" | "membershipNumber" | "purchasedShareCount" | "monthlyInstallmentAmount">>;
-export type AdminUpdate = PersonalUpdate & Partial<Pick<ProfileUpdates, "membershipNumber" | "purchasedShareCount" | "monthlyInstallmentAmount">>;
+export type UserProfile = ProfileUpdates & { id: string; role: "USER" | "ADMIN" | "SUPER_ADMIN"; createdAt: string; status: "ACTIVE" | "TERMINATED" };
+export type PersonalUpdate = Partial<Omit<ProfileUpdates, "email" | "shares">>;
+export type AdminUpdate = PersonalUpdate & Partial<Pick<ProfileUpdates, "membershipNumber" | "shares">>;
 export type ApiResponse<T> = { success: boolean; message?: string; data: T; statusCode: number };
 export class ApiError extends Error {
   constructor(message: string, public status: number, public retryAfter = 60) { super(message); }
@@ -15,7 +15,7 @@ export async function api<T>(path: string, method = "GET", body?: unknown): Prom
   } catch { throw new ApiError("ইন্টারনেট সংযোগ যাচাই করে আবার চেষ্টা করুন।", 0); }
   const result = await response.json().catch(() => null);
   if (!response.ok || !result?.success) {
-    if (response.status === 401 && (path === "/auth/me" || path === "/auth/profile" || path.startsWith("/auth/users/") || path.startsWith("/users"))) window.dispatchEvent(new Event("akota:session-expired"));
+    if (response.status === 401 && (path === "/auth/me" || path === "/auth/profile" || path.startsWith("/auth/users/") || path.startsWith("/users") || path.startsWith("/payments"))) window.dispatchEvent(new Event("akota:session-expired"));
     const fallback: Record<number, string> = { 400: "তথ্য যাচাই করুন।", 401: "লগইনের তথ্য বা পাসওয়ার্ড সঠিক নয়।", 403: "এই কাজের অনুমতি নেই।", 404: "তথ্য পাওয়া যায়নি।", 409: "তথ্যটি ইতিমধ্যে ব্যবহৃত হয়েছে।", 429: "অনুরোধের সীমা অতিক্রম হয়েছে। কিছুক্ষণ অপেক্ষা করুন।" };
     const retry = response.headers.get("retry-after");
     const seconds = retry ? (Number.isFinite(Number(retry)) ? Number(retry) : Math.ceil((Date.parse(retry) - Date.now()) / 1000)) : 60;
