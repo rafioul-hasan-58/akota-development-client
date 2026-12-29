@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useParams, useSearchParams } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useAuth } from "./AuthProvider";
 import { UserActions, UserAvatar } from "./UserActions";
@@ -14,6 +14,7 @@ import { userDate, usersApi, type ManagedUser } from "@/lib/users";
 const inputClass = "mt-1 min-h-11 w-full min-w-0 rounded-xl border border-sky-200 bg-white px-3 py-2 text-sm";
 export function ManagedUserDetails() {
   const { user: actor } = useAuth();
+  const router = useRouter();
   const { id } = useParams<{ id: string }>();
   const params = useSearchParams();
   const [user, setUser] = useState<ManagedUser | null>(null);
@@ -39,9 +40,10 @@ export function ManagedUserDetails() {
     {notice && <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p>}
     {loading ? <p role="status">প্রোফাইল লোড হচ্ছে…</p> : error ? <div role="alert" className="rounded-xl bg-rose-50 p-4">{error}<button type="button" className="ml-2 min-h-11 underline" onClick={() => setRetry(value => value + 1)}>আবার চেষ্টা করুন</button></div> : user && <>
       <section className="relative rounded-3xl border border-sky-100 bg-white p-6 text-center shadow-sm">
-        <div className="absolute right-2 top-2"><UserActions target={user} onUpdate={() => setEditing(true)} onDeactivated={(_id, deletedAt) => { setUser({ ...user, deletedAt, deletedBy: actor?.id ?? null }); setEditing(false); setNotice("অ্যাকাউন্ট বন্ধ হয়েছে। আর্থিক রেকর্ড সংরক্ষিত আছে।"); }} /></div>
+        <div className="absolute right-2 top-2"><UserActions target={user} onUpdate={() => setEditing(true)} onDeleted={() => router.replace("/admin/users")} onChanged={(updated, refreshed) => { setUser(updated); setEditing(false); setNotice(refreshed ? "ইউজার রিফ্রেশ হয়েছে। নতুন তথ্য দেখে আবার অ্যাকশন নির্বাচন করুন।" : updated.status === "ACTIVE" ? "অ্যাক্সেস চালু হয়েছে। ইউজারকে আবার সাইন ইন করতে হবে।" : "অ্যাক্সেস টার্মিনেট হয়েছে। ইউজার আর লগইন করতে পারবেন না।"); }} /></div>
         <UserAvatar large /><h1 className="mt-4 break-words text-xl font-extrabold">{user.name}</h1><p className="mt-1 break-all text-sm text-slate-500">{user.email}</p>
         {user.deletedAt && <p className="mt-3 text-sm text-rose-700">এই অ্যাকাউন্ট বন্ধ করা হয়েছে।</p>}
+        {!user.deletedAt && <p className={`mt-3 text-sm font-semibold ${user.status === "TERMINATED" ? "text-amber-800" : "text-emerald-700"}`}>{user.status === "TERMINATED" ? "টার্মিনেটেড — লগইন বন্ধ" : "অ্যাক্টিভ"}</p>}
         {canEdit && !editing && <button type="button" onClick={() => setEditing(true)} className="mt-4 min-h-11 rounded-xl bg-sky-700 px-5 text-sm font-semibold text-white">প্রোফাইল আপডেট</button>}
       </section>
       {editing && canEdit ? <UserEditForm key={user.id + user.updatedAt} user={user} onCancel={() => setEditing(false)} onSaved={updated => { setUser(updated); setEditing(false); setNotice("ইউজারের তথ্য আপডেট হয়েছে।"); }} /> : <>

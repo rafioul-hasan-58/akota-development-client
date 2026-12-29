@@ -14,7 +14,8 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
   const adminProfile = path.length === 4 && path[1] === "users" && /^[a-f\d]{24}$/i.test(path[2]) && path[3] === "profile";
   const usersRoute = path[0] === "users" && (
     (path.length === 1 && request.method === "GET") ||
-    (path.length === 2 && /^[a-f\d]{24}$/i.test(path[1]) && ["GET", "PATCH", "DELETE"].includes(request.method))
+    (path.length === 2 && /^[a-f\d]{24}$/i.test(path[1]) && ["GET", "PATCH", "DELETE"].includes(request.method)) ||
+    (path.length === 3 && /^[a-f\d]{24}$/i.test(path[1]) && path[2] === "status" && request.method === "PATCH")
   );
   const allowed = usersRoute || path[0] === "auth" && (
     (path.length === 2 && ((request.method === "POST" && POST_ACTIONS.has(action)) || (request.method === "GET" && action === "me") || (request.method === "PATCH" && action === "profile"))) ||

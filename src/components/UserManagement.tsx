@@ -30,8 +30,8 @@ export function UserManagement() {
     return () => { cancelled = true; clearTimeout(timer); };
   }, [allowed, user?.id, retry]);
   if (!allowed) return <p role="alert">শুধু অ্যাডমিনদের জন্য।</p>;
-  const active = members.filter(member => !member.deletedAt);
-  const options = [...new Set(active.flatMap(member => member.purchasedShareCount == null ? [] : [member.purchasedShareCount]))].sort((a, b) => a - b);
+  const active = members.filter(member => !member.deletedAt && member.status === "ACTIVE");
+  const options = [...new Set(members.filter(member => !member.deletedAt).flatMap(member => member.purchasedShareCount == null ? [] : [member.purchasedShareCount]))].sort((a, b) => a - b);
   const filtered = filterUsers(members, search, shares, newest);
   const reset = () => { setSearch(""); setShares(""); setNewest(true); };
   return <section className="space-y-5 text-[#07286d]" aria-labelledby="user-management-heading">
@@ -52,11 +52,12 @@ export function UserManagement() {
     {loading ? <p role="status" className="py-8 text-center">ইউজার লোড হচ্ছে…</p> : error ? <div role="alert" className="rounded-2xl bg-rose-50 p-4 text-sm text-rose-800">{error}<button type="button" className="ml-3 min-h-11 underline" onClick={() => setRetry(value => value + 1)}>আবার চেষ্টা করুন</button></div> : <>
       <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
         {filtered.map(member => <article key={member.id} className="relative min-w-0 rounded-3xl border border-sky-100 bg-white shadow-sm transition-shadow hover:shadow-md focus-within:ring-2 focus-within:ring-sky-300">
-          <div className="absolute right-1 top-1"><UserActions target={member} onDeactivated={(id, deletedAt) => { setMembers(items => items.map(item => item.id === id ? { ...item, deletedAt } : item)); setNotice(`${member.name}-এর অ্যাকাউন্ট বন্ধ হয়েছে।`); }} /></div>
+          <div className="absolute right-1 top-1"><UserActions target={member} onDeleted={() => { setNotice(`${member.name}-এর অ্যাকাউন্ট ডিলিট হয়েছে। আর্থিক ইতিহাস সংরক্ষিত আছে।`); setRetry(value => value + 1); }} onChanged={(updated, refreshed) => { setMembers(items => items.map(item => item.id === updated.id ? updated : item)); setNotice(refreshed ? "ইউজার রিফ্রেশ হয়েছে। নতুন তথ্য দেখে আবার অ্যাকশন নির্বাচন করুন।" : updated.status === "ACTIVE" ? "অ্যাক্সেস চালু হয়েছে। ইউজারকে আবার সাইন ইন করতে হবে।" : "অ্যাক্সেস টার্মিনেট হয়েছে। ইউজার আর লগইন করতে পারবেন না।"); setRetry(value => value + 1); }} /></div>
           <Link href={`/admin/users/${member.id}`} className="block h-full rounded-3xl px-3 pb-5 pt-12 text-center sm:px-5" aria-label={`${member.name}-এর সম্পূর্ণ প্রোফাইল দেখুন`}>
             <UserAvatar />
             <h2 className="mt-3 break-words text-sm font-bold sm:text-base">{member.name}</h2>
             <p className="mt-1 break-all text-[11px] text-slate-500 sm:text-xs">{member.email}</p>
+            <p className={`mt-2 text-[11px] font-semibold ${member.status === "TERMINATED" ? "text-amber-800" : "text-emerald-700"}`}>{member.status === "TERMINATED" ? "টার্মিনেটেড" : "অ্যাক্টিভ"}</p>
             <p className="mt-4 rounded-xl bg-sky-50 px-2 py-2 text-xs font-semibold text-sky-800">শেয়ার: {member.purchasedShareCount == null ? "দেওয়া হয়নি" : formatNumber(member.purchasedShareCount)}</p>
             <p className="mt-3 text-[10px] leading-relaxed text-slate-500 sm:text-xs">রেজিস্ট্রেশন<span className="mt-1 block">{userDate(member.createdAt)}</span></p>
           </Link>

@@ -49,11 +49,59 @@ test("user proxy forwards pagination and supports authenticated bodyless soft de
   assert.equal(deleted.status, 200);
   assert.equal(fetchMock.mock.calls[1].arguments[1].body, undefined);
   assert.equal(fetchMock.mock.calls[1].arguments[1].headers.Authorization, "Bearer test-token");
+  const status = await route.PATCH(new next.NextRequest(`https://client.example.test/api/backend/users/${id}/status`, { method: "PATCH", headers: { ...headers, "Content-Type": "application/json" }, body: JSON.stringify({ status: "TERMINATED" }) }), { params: Promise.resolve({ path: ["users", id, "status"] }) });
+  assert.equal(status.status, 200);
+  assert.equal(new URL(fetchMock.mock.calls[2].arguments[0]).pathname, `/api/users/${id}/status`);
+  assert.deepEqual(JSON.parse(fetchMock.mock.calls[2].arguments[1].body), { status: "TERMINATED" });
+  assert.equal(fetchMock.mock.calls[2].arguments[1].headers["Content-Type"], "application/json");
+  assert.equal(fetchMock.mock.calls[2].arguments[1].headers.Authorization, "Bearer test-token");
+  const wrongMethod = await route.DELETE(new next.NextRequest(`https://client.example.test/api/backend/users/${id}/status`, { method: "DELETE", headers }), { params: Promise.resolve({ path: ["users", id, "status"] }) });
+  assert.equal(wrongMethod.status, 404);
   const noSession = await route.GET(new next.NextRequest("https://client.example.test/api/backend/users"), { params: Promise.resolve({ path: ["users"] }) });
   assert.equal(noSession.status, 401);
   const badOrigin = await route.DELETE(new next.NextRequest(`https://client.example.test/api/backend/users/${id}`, { method: "DELETE", headers: { ...headers, origin: "https://untrusted.example.test" } }), { params: Promise.resolve({ path: ["users", id] }) });
   assert.equal(badOrigin.status, 403);
   const invalid = await route.DELETE(new next.NextRequest("https://client.example.test/api/backend/users/all", { method: "DELETE", headers }), { params: Promise.resolve({ path: ["users", "all"] }) });
   assert.equal(invalid.status, 404);
-  assert.equal(fetchMock.mock.callCount(), 2);
+  assert.equal(fetchMock.mock.callCount(), 3);
+});
+
+test("access permissions hide self, super admins and deleted users", () => {
+  const { canManageUserAccess } = load("src/lib/users.ts", { "./api": {} });
+  const member = { id: "member", role: "USER", deletedAt: null, status: "ACTIVE" };
+  const admin = { id: "admin", role: "ADMIN" };
+  const superAdmin = { id: "super", role: "SUPER_ADMIN" };
+  assert.equal(canManageUserAccess(admin, member), true);
+  assert.equal(canManageUserAccess(admin, { ...member, status: "TERMINATED" }), true);
+  assert.equal(canManageUserAccess(admin, { ...member, role: "ADMIN" }), false);
+  assert.equal(canManageUserAccess(superAdmin, { ...member, role: "ADMIN" }), true);
+  for (const actor of [admin, superAdmin]) {
+    assert.equal(canManageUserAccess(actor, { ...member, id: actor.id }), false);
+    assert.equal(canManageUserAccess(actor, { ...member, role: "SUPER_ADMIN" }), false);
+    assert.equal(canManageUserAccess(actor, { ...member, deletedAt: "2026-12-29" }), false);
+  }
+  assert.equal(canManageUserAccess(null, member), false);
+  assert.equal(canManageUserAccess({ id: "another", role: "USER" }, member), false);
+});
+
+test("status changes use PATCH with explicit status; deletion has no body", async () => {
+  const calls = [];
+  const { usersApi } = load("src/lib/users.ts", { "./api": { api: async (...args) => { calls.push(args); return { data: {} }; } } });
+  await usersApi.setStatus("target", "TERMINATED");
+  await usersApi.setStatus("target", "ACTIVE");
+  await usersApi.delete("target");
+  assert.deepEqual(calls, [
+    ["/users/target/status", "PATCH", { status: "TERMINATED" }],
+    ["/users/target/status", "PATCH", { status: "ACTIVE" }],
+    ["/users/target", "DELETE"],
+  ]);
+});
+
+test("known user-action failures give distinct recovery messages", () => {
+  class ApiError extends Error { constructor(status) { super("Backend error"); this.status = status; } }
+  const { userActionError } = load("src/lib/users.ts", { "./api": { ApiError, errorMessage: error => error.message } });
+  const messages = [400, 401, 403, 404, 409].map(status => userActionError(new ApiError(status)));
+  assert.equal(new Set(messages).size, 5);
+  assert.ok(messages.every(message => message !== "Backend error"));
+  assert.equal(userActionError(new Error("Network unavailable")), "Network unavailable");
 });

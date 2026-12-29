@@ -1,7 +1,8 @@
-import { api, type AdminUpdate, type UserProfile } from "./api";
+import { api, ApiError, errorMessage, type AdminUpdate, type UserProfile } from "./api";
 
-export type ManagedUser = UserProfile & { deletedAt: string | null; deletedBy: string | null };
-export type UserSummary = Pick<ManagedUser, "id" | "name" | "email" | "role" | "membershipNumber" | "mobileNumber" | "purchasedShareCount" | "monthlyInstallmentAmount" | "createdAt" | "updatedAt" | "deletedAt">;
+export type AccessStatus = "ACTIVE" | "TERMINATED";
+export type ManagedUser = UserProfile & { status: AccessStatus; deletedAt: string | null; deletedBy: string | null };
+export type UserSummary = Pick<ManagedUser, "id" | "name" | "email" | "role" | "status" | "membershipNumber" | "mobileNumber" | "purchasedShareCount" | "monthlyInstallmentAmount" | "createdAt" | "updatedAt" | "deletedAt">;
 type UserPage = { items: UserSummary[]; total: number; page: number; totalPages: number; limit: number };
 export const usersApi = {
   async listAll() {
@@ -16,8 +17,24 @@ export const usersApi = {
   },
   get: (id: string) => api<ManagedUser>(`/users/${encodeURIComponent(id)}`),
   update: (id: string, updates: Omit<AdminUpdate, "membershipNumber">) => api<ManagedUser>(`/users/${encodeURIComponent(id)}`, "PATCH", updates),
-  deactivate: (id: string) => api<{ id: string; deletedAt: string; deletedBy: string }>(`/users/${encodeURIComponent(id)}`, "DELETE"),
+  setStatus: (id: string, status: AccessStatus) => api<ManagedUser>(`/users/${encodeURIComponent(id)}/status`, "PATCH", { status }),
+  delete: (id: string) => api<{ id: string; deletedAt: string; deletedBy: string }>(`/users/${encodeURIComponent(id)}`, "DELETE"),
 };
+export function canManageUserAccess(actor: Pick<UserProfile, "id" | "role"> | null, target: UserSummary) {
+  return !!actor && actor.id !== target.id && !target.deletedAt && target.role !== "SUPER_ADMIN" &&
+    (actor.role === "SUPER_ADMIN" || (actor.role === "ADMIN" && target.role === "USER"));
+}
+export function userActionError(error: unknown) {
+  if (!(error instanceof ApiError)) return errorMessage(error);
+  const messages: Record<number, string> = {
+    400: "অনুরোধের তথ্য সঠিক নয়। তথ্য যাচাই করুন।",
+    401: "সেশন শেষ হয়েছে। আবার সাইন ইন করুন।",
+    403: "এই ইউজারকে পরিবর্তন করার অনুমতি নেই।",
+    404: "ইউজার পাওয়া যায়নি। তালিকা রিফ্রেশ করুন।",
+    409: "ইউজারের তথ্য পরিবর্তিত হয়েছে। রিফ্রেশ করে আবার পর্যালোচনা করুন।",
+  };
+  return messages[error.status] ?? errorMessage(error);
+}
 export const userDate = (date: string) => new Date(date).toLocaleDateString("bn-BD", { timeZone: "Asia/Dhaka", year: "numeric", month: "short", day: "numeric" });
 export function filterUsers(users: UserSummary[], search: string, shares: string, newest: boolean) {
   return users.filter(user => !user.deletedAt && `${user.name} ${user.email} ${user.membershipNumber ?? ""} ${user.mobileNumber ?? ""}`.toLowerCase().includes(search.trim().toLowerCase()) && (shares === "" || (shares === "unset" ? user.purchasedShareCount == null : user.purchasedShareCount === Number(shares))))
