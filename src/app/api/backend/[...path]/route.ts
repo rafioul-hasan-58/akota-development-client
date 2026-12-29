@@ -2,7 +2,7 @@
 
 const COOKIE = "akota_access_token";
 const PUBLIC = new Set(["register", "login", "forgot-password", "send-otp", "verify-otp", "reset-password"]);
-const POST = new Set([...PUBLIC, "change-password", "logout"]);
+const POST_ACTIONS = new Set([...PUBLIC, "change-password", "logout"]);
 const cookieOptions = { httpOnly: true, sameSite: "lax" as const, secure: process.env.NODE_ENV === "production", path: "/" };
 const failure = (status: number, message: string) => NextResponse.json({ success: false, statusCode: status, message }, { status, headers: { "Cache-Control": "no-store" } });
 
@@ -11,7 +11,7 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
   const action = path[1];
   const adminProfile = path.length === 4 && path[1] === "users" && /^[a-f\d]{24}$/i.test(path[2]) && path[3] === "profile";
   const allowed = path[0] === "auth" && (
-    (path.length === 2 && ((request.method === "POST" && POST.has(action)) || (request.method === "GET" && action === "me") || (request.method === "PATCH" && action === "profile"))) ||
+    (path.length === 2 && ((request.method === "POST" && POST_ACTIONS.has(action)) || (request.method === "GET" && action === "me") || (request.method === "PATCH" && action === "profile"))) ||
     (request.method === "PATCH" && adminProfile)
   );
   if (!allowed) return failure(404, "এই API পাওয়া যায়নি।");
