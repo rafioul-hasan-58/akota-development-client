@@ -1,4 +1,6 @@
-﻿export const PROFILE_TEXT_FIELDS = [
+﻿export const NOMINEE_RELATIONSHIPS = ["বাবা","মা","স্ত্রী","ভাই","বোন","ছেলে","মেয়ে"] as const;
+
+export const PROFILE_TEXT_FIELDS = [
   { name: "name", label: "আবেদনকারীর নাম (ইংরেজিতে)", section: "আবেদনকারীর তথ্য", required: true, type: "text" },
   { name: "email", label: "ইমেইল", section: "আবেদনকারীর তথ্য", required: true, type: "email" },
   { name: "fatherName", label: "পিতার নাম", section: "আবেদনকারীর তথ্য", type: "text" },

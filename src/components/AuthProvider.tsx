@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { ApiError, authApi, errorMessage, type PersonalUpdate, type UserProfile } from "@/lib/api";
+import { ApiError, authApi, errorMessage, type AdminUpdate, type UserProfile } from "@/lib/api";
 
 export type SessionUser = UserProfile & { accountRole: "user" | "admin" };
 const asSession = (profile: UserProfile): SessionUser => ({ ...profile, accountRole: profile.role === "ADMIN" ? "admin" : "user" });
@@ -13,7 +13,7 @@ interface AuthContextValue {
   logout: () => Promise<void>;
   clearSession: () => void;
   reloadProfile: () => Promise<void>;
-  updateProfile: (updates: PersonalUpdate) => Promise<string>;
+  updateProfile: (updates: AdminUpdate) => Promise<string>;
 }
 const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -54,8 +54,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     catch (error) { if (!(error instanceof ApiError && error.status === 401)) throw error; }
     clearSession();
   }
-  async function updateProfile(updates: PersonalUpdate) {
-    const result = await authApi.updateProfile(updates);
+  async function updateProfile(updates: AdminUpdate) {
+    const adminFields = ["purchasedShareCount", "membershipNumber", "monthlyInstallmentAmount"].some(key => Object.hasOwn(updates, key));
+    if (adminFields && user?.role !== "ADMIN") throw new ApiError("Only admins can update shares.", 403);
+    const result = adminFields && user ? await authApi.updateMember(user.id, updates) : await authApi.updateProfile(updates);
     setUser(asSession(result.data));
     return result.message || "প্রোফাইল হালনাগাদ হয়েছে।";
   }
