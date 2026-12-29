@@ -23,7 +23,7 @@ const INITIAL_DEPOSITS = [
   { id: "REVIEW-002", memberId: "AKG-2024-019", name: "Nusrat Jahan", amount: 6000, method: "ব্যাংক স্থানান্তর", reference: "BT203", status: "Pending" },
   { id: "REVIEW-003", memberId: "AKG-2025-020", name: "Hasan Ahmed", amount: 2000, method: "নগদ", reference: "NG304", status: "Pending" },
 ];
-export type AdminTab = "overview" | "members" | "deposits" | "investments" | "settings";
+export type AdminTab = "overview" | "members" | "deposits" | "investments" | "loans" | "settings";
 const panel = "rounded-3xl border border-sky-100 bg-white p-5 shadow-sm shadow-sky-100/50";
 const action = "rounded-xl bg-sky-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-sky-800";
 
@@ -68,6 +68,8 @@ export function AdminDashboardClient({ tab, setTab }: { tab: AdminTab; setTab: (
         </section>}
 
         {tab === "deposits" && <MonthlyDeposits />}
+
+        {tab === "loans" && <section className={panel}><h2 className="text-lg font-bold text-[#07286d]">লোন ম্যানেজমেন্ট</h2><p className="mt-2 text-sm text-slate-500">লোন ম্যানেজমেন্ট এখনো চালু হয়নি।</p></section>}
 
         {tab === "investments" && <section><h2 className="mb-4 text-lg font-bold text-[#07286d]">সম্মিলিত বিনিয়োগ</h2><div className="grid gap-4 md:grid-cols-2">{PORTFOLIO_INVESTMENTS.map((investment) => <article key={investment.id} className={panel}><div className="flex items-start justify-between gap-3"><h3 className="font-bold text-[#07286d]">{investment.sector}</h3><Status value={investment.status} /></div><p className="mt-4 text-2xl font-extrabold text-sky-700">{investment.amount}</p><p className="mt-2 text-sm text-slate-500">{investment.note}</p><div className="mt-5 h-2 overflow-hidden rounded-full bg-sky-100"><div className="h-full rounded-full bg-sky-500" style={{ width: `${investment.allocationPct}%` }} /></div><p className="mt-2 text-xs text-slate-500">{formatNumber(investment.allocationPct)}% বরাদ্দ · {investment.expectedReturn}</p></article>)}</div></section>}
     </div>

@@ -1,14 +1,15 @@
 ﻿"use client";
 
 import { useEffect, useRef } from "react";
-import { LayoutGrid, Menu, PieChart, ReceiptText, Settings, Users, X } from "lucide-react";
+import { HandCoins, LayoutGrid, Menu, PieChart, ReceiptText, Settings, Users, X } from "lucide-react";
 import type { AdminTab } from "@/components/AdminDashboardClient";
 
 export const ADMIN_LINKS = [
-  { id: "overview", label: "প্রশাসনিক সারসংক্ষেপ", icon: LayoutGrid },
-  { id: "members", label: "ব্যবহারকারী ব্যবস্থাপনা", icon: Users },
-  { id: "deposits", label: "মাসিক জমা", icon: ReceiptText },
-  { id: "investments", label: "গ্রুপের বিনিয়োগ", icon: PieChart },
+  { id: "overview", label: "ওভারভিউ", icon: LayoutGrid },
+  { id: "members", label: "ইউজার ম্যানেজমেন্ট", icon: Users },
+  { id: "deposits", label: "মাসিক ডিপোজিট", icon: ReceiptText },
+  { id: "investments", label: "ইনভেস্টমেন্ট ম্যানেজমেন্ট", icon: PieChart },
+  { id: "loans", label: "লোন ম্যানেজমেন্ট", icon: HandCoins },
   { id: "settings", label: "সেটিংস", icon: Settings },
 ] as const;
 
