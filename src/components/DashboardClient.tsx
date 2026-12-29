@@ -141,10 +141,6 @@ export function DashboardClient() {
 
       {/* Main Mobile Content Area */}
       <main className="mx-auto w-full max-w-lg px-4 pt-5">
-        <div className="mb-3 flex items-center justify-between rounded-2xl bg-sky-50/90 px-3.5 py-2 text-[11.5px] font-medium text-sky-800 ring-1 ring-sky-100">
-          <span>প্রদর্শনের জন্য নমুনা তথ্য দেখানো হচ্ছে।</span>
-          <span className="font-semibold text-sky-600">ডেমো</span>
-        </div>
 
         {isAdmin && <section className="mb-4 hidden rounded-2xl border border-sky-100 bg-white p-4 sm:block"><h2 className="text-sm font-bold text-[#07286d]">অ্যাডমিন কার্যক্রম</h2><div className="mt-3 flex flex-wrap gap-2">{ADMIN_LINKS.map(({ id, label }) => <button key={id} type="button" onClick={() => setAdminTab(id)} aria-pressed={adminTab === id} className={`rounded-xl px-3 py-2 text-xs font-semibold ${adminTab === id ? "bg-[#07286d] text-white" : "bg-sky-50 text-sky-700"}`}>{label}</button>)}</div></section>}
         {isAdmin && <div hidden={adminTab === null}><AdminDashboardClient key={user.id} tab={adminTab ?? "overview"} setTab={setAdminTab} /></div>}

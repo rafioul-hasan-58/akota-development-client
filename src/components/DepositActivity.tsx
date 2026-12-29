@@ -76,7 +76,7 @@ export function DepositActivity({ records }: { records: DepositRecord[] }) {
             </li>)}
           </ul>}
         </div>
-        <p className="mt-3 text-[10px] leading-relaxed text-slate-400">নমুনা তথ্য দেখানো হয়েছে। খালি মাস মানেই বকেয়া নয়।</p>
+        <p className="mt-3 text-[10px] leading-relaxed text-slate-400">খালি মাস মানেই বকেয়া নয়।</p>
       </>}
     </section>
   );
