@@ -12,6 +12,18 @@ function load(path, imports = {}) {
 const core = load('src/lib/deposits.ts');
 const { createMockDepositAdapter } = load('src/lib/deposits-mock.ts', { './deposits': core });
 const admin = { id: 'admin', name: 'Admin', role: 'ADMIN' };
+test('loaded users replace sample members and use their configured installment', async () => {
+  const members = [{ id: 'user-1', name: 'User One', membershipNumber: 'AK-1', shares: 2, monthlyInstallment: 350000 }];
+  let calls = 0;
+  const adapter = createMockDepositAdapter(admin, async () => { calls++; return members; });
+  const [options, rows] = await Promise.all([adapter.members(''), adapter.list({ search: '', month: '2027-02', payment: '', timing: '' })]);
+  assert.deepEqual(options, members);
+  assert.equal(calls, 1);
+  assert.equal(rows.length, 1);
+  const quote = await adapter.preview('user-1', ['2027-02'], '2027-02-15T06:00:00.000Z');
+  assert.equal(quote.total, 350000);
+  assert.equal(quote.dues[0].paid, 0);
+});
 function request(quote, overrides = {}) {
   return { memberId: 'demo-1', allocations: quote.allocations, totalReceived: quote.total, method: 'Cash', paidAt: '2027-02-15T06:00:00.000Z', reference: '', notes: '', previewVersion: quote.version, idempotencyKey: 'test-key', ...overrides };
 }

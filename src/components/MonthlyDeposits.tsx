@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useAuth } from "./AuthProvider";
 import { errorMessage } from "@/lib/api";
+import { usersApi } from "@/lib/users";
 import { createMockDepositAdapter } from "@/lib/deposits-mock";
 import { BalanceChangedError, bangladeshDate, bdt, dhakaNow, moneyInput, monthRange, paymentInstant, type DepositAdapter, type DepositFilters, type DepositMember, type DepositQuote, type DepositReceipt, type MonthlyDue, type PaymentMethod } from "@/lib/deposits";
 
@@ -16,7 +17,14 @@ function Status({ row }: { row: MonthlyDue }) { return <div className="flex flex
 export function MonthlyDeposits() {
   const { user } = useAuth();
   const id = user?.id, name = user?.name, role = user?.role;
-  const adapter = useMemo(() => id && name && role ? createMockDepositAdapter({ id, name, role }) : null, [id, name, role]);
+  const adapter = useMemo(() => id && name && role ? createMockDepositAdapter({ id, name, role }, async () => {
+    const users = await usersApi.listAll();
+    return users.filter(user => !user.deletedAt).map(user => ({
+      id: user.id, name: user.name, membershipNumber: user.membershipNumber || user.email,
+      shares: user.purchasedShareCount ?? 0,
+      monthlyInstallment: Math.round((user.monthlyInstallmentAmount ?? 0) * 100),
+    })).sort((a, b) => a.name.localeCompare(b.name));
+  }) : null, [id, name, role]);
   if (!user || !["ADMIN", "SUPER_ADMIN"].includes(user.role) || !adapter) return <p role="alert">Only admins and super admins can record deposits.</p>;
   return <DepositWorkspace adapter={adapter} />;
 }
@@ -40,7 +48,7 @@ export function DepositWorkspace({ adapter }: { adapter: DepositAdapter }) {
   return <div className="space-y-5 text-[#07286d]">
     <div className="deposit-screen space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3"><h1 className="text-xl font-extrabold">Monthly Deposits</h1><button className={button} onClick={() => { setOpen(true); setReceipt(null); }} disabled={open}>Record deposit</button></div>
-      {adapter.mode === "demo" && <p role="status" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"><strong>Demo only — payments are not persisted.</strong> Sample members and balances are held in memory and reset when this screen closes. No real deposit API is connected.</p>}
+      {adapter.mode === "demo" && <p role="status" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"><strong>Demo only — payments are not persisted.</strong> User names come from the user list. Demo balances are held in memory and reset when this screen closes. No real deposit API is connected.</p>}
       {open && <DepositForm adapter={adapter} onCancel={() => setOpen(false)} onSuccess={result => { setReceipt(result); setOpen(false); setRefresh(value => value + 1); }} />}
       <section className={panel} aria-label="Monthly deposits list">
         <div className="grid gap-3 sm:grid-cols-2">
@@ -65,7 +73,6 @@ export function DepositWorkspace({ adapter }: { adapter: DepositAdapter }) {
 function Breakdown({ quote }: { quote: Pick<DepositQuote, "allocations"> }) { return <ul className="space-y-2 text-sm">{quote.allocations.filter(row => row.amount > 0).map(row => <li key={row.month} className="rounded-xl bg-sky-50 p-3"><strong>{row.month}: {bdt(row.amount)}</strong><p>Principal {bdt(row.principal)} · Fine {bdt(row.fine)}</p></li>)}</ul>; }
 
 function DepositForm({ adapter, onCancel, onSuccess }: { adapter: DepositAdapter; onCancel: () => void; onSuccess: (receipt: DepositReceipt) => void }) {
-  const [search, setSearch] = useState("");
   const [members, setMembers] = useState<DepositMember[]>([]);
   const [member, setMember] = useState<DepositMember | null>(null);
   const [memberLoading, setMemberLoading] = useState(true);
@@ -91,10 +98,10 @@ function DepositForm({ adapter, onCancel, onSuccess }: { adapter: DepositAdapter
     let cancelled = false;
     const timer = setTimeout(() => {
     setMemberLoading(true); setMemberError("");
-    adapter.members(search).then(data => { if (!cancelled) setMembers(data); }).catch(error => { if (!cancelled) setMemberError(errorMessage(error)); }).finally(() => { if (!cancelled) setMemberLoading(false); });
+    adapter.members("").then(data => { if (!cancelled) setMembers(data); }).catch(error => { if (!cancelled) setMemberError(errorMessage(error)); }).finally(() => { if (!cancelled) setMemberLoading(false); });
     }, 150);
     return () => { cancelled = true; clearTimeout(timer); };
-  }, [adapter, search, memberRetry]);
+  }, [adapter, memberRetry]);
   function invalidate() { setReview(false); setQuoted(false); key.current = null; }
   async function loadPreview(nextMonths: string[], reset: boolean) {
     if (!member || lock.current) return;
@@ -142,8 +149,16 @@ function DepositForm({ adapter, onCancel, onSuccess }: { adapter: DepositAdapter
     {busy && <p role="status">{review ? "Saving deposit…" : "Loading preview…"}</p>}
     <fieldset disabled={busy} className="min-w-0 space-y-4 disabled:opacity-60">
       {!review ? <>
-        <Field label="Find member"><input className={input} value={search} placeholder="Name or membership number" onChange={event => setSearch(event.target.value)} /></Field>
-        {memberLoading ? <p role="status">Searching members…</p> : memberError ? <p role="alert">{memberError} <button className={secondary} onClick={() => setMemberRetry(value => value + 1)}>Retry</button></p> : <div className="max-h-48 space-y-2 overflow-y-auto">{members.length ? members.map(item => <button className={`${secondary} w-full text-left ${member?.id === item.id ? "bg-sky-100" : ""}`} aria-pressed={member?.id === item.id} key={item.id} onClick={() => { setMember(item); setMonths([]); setQuote(null); setAmounts({}); invalidate(); }}>{item.name} · {item.membershipNumber}</button>) : <p>No members found.</p>}</div>}
+        <Field label="Name">
+          <select className={input} value={member?.id ?? ""} disabled={memberLoading || !!memberError || !members.length} onChange={event => {
+            setMember(members.find(item => item.id === event.target.value) ?? null);
+            setMonths([]); setQuote(null); setAmounts({}); setReceived(""); setError(""); invalidate();
+          }}>
+            <option value="">{memberLoading ? "Loading users..." : "Select a user"}</option>
+            {members.map(item => <option key={item.id} value={item.id}>{item.name} ({item.membershipNumber})</option>)}
+          </select>
+        </Field>
+        {memberLoading ? <p role="status">Loading users...</p> : memberError ? <p role="alert">{memberError} <button className={secondary} onClick={() => setMemberRetry(value => value + 1)}>Retry</button></p> : !members.length && <p>No users found.</p>}
         {member && <>
           <div className="rounded-xl bg-sky-50 p-3 text-sm"><strong>{member.name}</strong><p>{member.membershipNumber} · {member.shares} shares</p><p>Standard monthly installment: {bdt(member.monthlyInstallment)}</p></div>
           <Field label="Actual payment date/time (Bangladesh, UTC+06:00)"><input type="datetime-local" className={input} value={paidAt} onChange={event => { setPaidAt(event.target.value); setQuote(null); invalidate(); }} /></Field>

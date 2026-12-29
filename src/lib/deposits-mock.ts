@@ -1,8 +1,8 @@
 import { BalanceChangedError, monthRange, type DepositAdapter, type DepositMember, type MonthlyDue, type DepositReceipt, type DepositRequest } from "./deposits";
 
 // Isolated demonstration service. No network writes or persistent storage.
-export function createMockDepositAdapter(receiver: { id: string; name: string; role: string }): DepositAdapter {
-  const members: DepositMember[] = [
+export function createMockDepositAdapter(receiver: { id: string; name: string; role: string }, loadMembers?: () => Promise<DepositMember[]>): DepositAdapter {
+  let members: DepositMember[] = [
     { id: "demo-1", name: "Demo Member — Ayesha", membershipNumber: "DEMO-001", shares: 3, monthlyInstallment: 600000 },
     { id: "demo-2", name: "Demo Member — Karim", membershipNumber: "DEMO-002", shares: 2, monthlyInstallment: 400000 },
   ];
@@ -10,8 +10,16 @@ export function createMockDepositAdapter(receiver: { id: string; name: string; r
   const receipts = new Map<string, { request: string; receipt: DepositReceipt }>();
   let revision = 0;
   const currentMonth = () => new Date(Date.now() + 21600000).toISOString().slice(0, 7);
-  ledger.set(`demo-1:${currentMonth()}`, { shares: 3, principalPaid: 200000, finePaid: 0, late: false });
-  ledger.set(`demo-2:${currentMonth()}`, { shares: 2, principalPaid: 400000, finePaid: 0, late: false });
+  if (!loadMembers) {
+    ledger.set(`demo-1:${currentMonth()}`, { shares: 3, principalPaid: 200000, finePaid: 0, late: false });
+    ledger.set(`demo-2:${currentMonth()}`, { shares: 2, principalPaid: 400000, finePaid: 0, late: false });
+  }
+  let membersPromise: Promise<void> | undefined;
+  async function ensureMembers() {
+    if (!loadMembers) return;
+    membersPromise ??= loadMembers().then(data => { members = data; }).catch(error => { membersPromise = undefined; throw error; });
+    await membersPromise;
+  }
   function authorize() { if (!["ADMIN", "SUPER_ADMIN"].includes(receiver.role)) throw new Error("Only admins and super admins can record deposits."); }
   function due(memberId: string, month: string, paidAt: string): MonthlyDue {
     monthRange(month);
@@ -20,7 +28,7 @@ export function createMockDepositAdapter(receiver: { id: string; name: string; r
     if (!Number.isFinite(Date.parse(paidAt))) throw new Error("Invalid payment date.");
     const existing = ledger.get(`${memberId}:${month}`);
     const shares = existing?.shares ?? member.shares;
-    const installment = shares * 200000;
+    const installment = member.monthlyInstallment;
     const principalPaid = existing?.principalPaid ?? 0;
     const finePaid = existing?.finePaid ?? 0;
     // Demo-only assumption: a month becomes overdue at the next month's start in Dhaka.
@@ -34,9 +42,10 @@ export function createMockDepositAdapter(receiver: { id: string; name: string; r
   }
   const adapter: DepositAdapter = {
     mode: "demo",
-    async members(search) { authorize(); return members.filter(member => `${member.name} ${member.membershipNumber}`.toLowerCase().includes(search.trim().toLowerCase())); },
+    async members(search) { authorize(); await ensureMembers(); return members.filter(member => `${member.name} ${member.membershipNumber}`.toLowerCase().includes(search.trim().toLowerCase())); },
     async list(filters) {
       authorize();
+      await ensureMembers();
       const month = filters.month || currentMonth();
       const keys = new Set(members.map(member => `${member.id}:${month}`));
       if (!filters.month) for (const key of ledger.keys()) keys.add(key);
@@ -44,6 +53,7 @@ export function createMockDepositAdapter(receiver: { id: string; name: string; r
     },
     async preview(memberId, months, paidAt, requested) {
       authorize();
+      await ensureMembers();
       if (new Set(months).size !== months.length || months.length > 120) throw new Error("Select unique months, up to 120.");
       const dues = months.map(month => due(memberId, month, paidAt));
       const allocations = dues.map(row => {
