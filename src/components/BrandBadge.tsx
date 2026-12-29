@@ -1,31 +1,14 @@
-"use client";
-
-import { useId } from "react";
 import Image from "next/image";
 import akotaIcon from "@/app/icon.png";
 
-export function BrandBadge() {
-  const id = useId();
-
+export function BrandBadge({ wordmark = false }: { wordmark?: boolean }) {
   return (
-    <span role="img" aria-label="একতা ডেভেলপমেন্ট গ্রুপ" className="relative inline-flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-white via-sky-50 to-sky-100 shadow-[0_3px_14px_-5px_rgba(2,132,199,0.45)] ring-1 ring-sky-200/80 transition-transform duration-200 group-hover:scale-105 group-active:scale-95">
-      <span className="absolute inset-[15px] rounded-full border border-sky-200/70 bg-white shadow-inner shadow-sky-100/60" />
-      <Image src={akotaIcon} alt="" width={36} height={36} className="relative h-9 w-9 object-contain" />
-      <svg aria-hidden="true" viewBox="0 0 100 100" className="absolute inset-0 h-full w-full overflow-visible fill-[#0a3b9e]">
-        <defs>
-          <path id={`${id}-top`} d="M 17,50 A 33,33 0 0,1 83,50" />
-          <path id={`${id}-bottom`} d="M 10,50 A 40,40 0 0,0 90,50" />
-        </defs>
-        <circle cx="50" cy="50" r="47" fill="none" stroke="#bae6fd" strokeWidth="0.7" />
-        <text fontSize="15" fontWeight="700">
-          <textPath href={`#${id}-top`} startOffset="50%" textAnchor="middle">একতা</textPath>
-        </text>
-        <text fontSize="9" fontWeight="700">
-          <textPath href={`#${id}-bottom`} startOffset="50%" textAnchor="middle">ডেভেলপমেন্ট গ্রুপ</textPath>
-        </text>
-        <circle cx="11" cy="48" r="2" fill="#0ea5e9" />
-        <circle cx="89" cy="48" r="2" fill="#0ea5e9" />
-      </svg>
+    <span className="inline-flex min-w-0 items-center gap-2.5 sm:gap-3">
+      <Image src={akotaIcon} alt={wordmark ? "" : "একতা ডেভেলপমেন্ট গ্রুপ"} width={48} height={48} className="h-11 w-11 shrink-0 object-contain sm:h-12 sm:w-12" />
+      {wordmark && <span className="flex min-w-0 flex-col text-left">
+        <span className="text-[23px] leading-tight font-extrabold tracking-tight text-[#07286d] transition-colors group-hover:text-sky-700 sm:text-[27px]">একতা</span>
+        <span className="mt-0.5 whitespace-nowrap text-[10px] leading-relaxed font-semibold text-sky-700 sm:text-xs">ডেভেলপমেন্ট গ্রুপ</span>
+      </span>}
     </span>
   );
 }

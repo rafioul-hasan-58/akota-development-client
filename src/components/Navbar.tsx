@@ -16,20 +16,20 @@ export function Navbar({ compact = false }: NavbarProps) {
   return (
     <header className="sticky top-0 z-40 w-full border-b border-sky-100/80 bg-white/80 backdrop-blur-lg">
       <div
-        className={`mx-auto flex h-22 items-center justify-between px-4 sm:px-6 ${
+        className={`mx-auto flex min-h-20 items-center justify-between gap-3 px-4 sm:px-6 ${
           compact ? "max-w-lg" : "max-w-5xl"
         }`}
       >
         <Link
           href="/"
           aria-label="একতা ডেভেলপমেন্ট গ্রুপের হোম"
-          className="group inline-flex shrink-0 rounded-full"
+          className="group inline-flex shrink-0 py-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-500"
         >
-          <BrandBadge />
+          <BrandBadge wordmark />
         </Link>
 
         {/* Minimal nav action: Login or Go to Dashboard */}
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
           {isHydrated && !user && <Link href="/register" className="text-[13px] font-semibold text-sky-700 hover:underline">নিবন্ধন</Link>}
           {!isHydrated ? (
             <div className="h-9 w-20 rounded-full bg-sky-100/70 animate-pulse" />
