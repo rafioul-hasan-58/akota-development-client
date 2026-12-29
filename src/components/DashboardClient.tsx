@@ -112,20 +112,19 @@ export function DashboardClient() {
       {/* Compact Mobile-First Header */}
       <header className="sticky top-0 z-30 border-b border-sky-100/80 bg-white/85 backdrop-blur-lg">
         <div className="mx-auto flex min-h-22 max-w-lg items-center justify-between gap-2 px-4">
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
           {isAdmin && <AdminMenu active={adminTab} onSelect={setAdminTab} />}
-          <Link href="/" className="group flex min-w-0 items-center gap-2.5">
+          <Link href="/" className="group flex min-w-0 items-center gap-1.5 sm:gap-2.5">
             <BrandBadge />
-            <div className={isAdmin ? "hidden leading-tight min-[400px]:block" : "leading-tight"}>
-              <p className="text-[14px] font-bold text-[#07286d]">
-                {isAdmin ? "ড্যাশবোর্ড" : "শেয়ারহোল্ডার ড্যাশবোর্ড"}
+            <div className="min-w-0 leading-tight">
+              <p className="text-[12px] font-bold text-[#07286d] sm:text-[14px]">
+                {isAdmin ? "অ্যাডমিন ড্যাশবোর্ড" : "শেয়ারহোল্ডার ড্যাশবোর্ড"}
               </p>
-              {isAdmin && <p className="text-[11px] font-medium text-sky-600">
-                অ্যাডমিন · {user.id}
-              </p>}
             </div>
           </Link>
+          </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
           <button type="button" onClick={handleLogout} aria-label="লগআউট" className="rounded-full bg-rose-50 p-2 text-rose-600 hover:bg-rose-100"><LogOut className="h-4 w-4" /></button>
           <Link
             href="/"
@@ -140,7 +139,7 @@ export function DashboardClient() {
       </header>
 
       {/* Main Mobile Content Area */}
-      <main className={`mx-auto w-full ${isAdmin && adminTab === "deposits" ? "max-w-6xl" : "max-w-lg"} px-4 pt-5`}>
+      <main className={`mx-auto w-full ${isAdmin && (adminTab === "deposits" || adminTab === "members") ? "max-w-6xl" : "max-w-lg"} px-4 pt-5`}>
 
         {isAdmin && <section className="mb-4 hidden rounded-2xl border border-sky-100 bg-white p-4 sm:block"><h2 className="text-sm font-bold text-[#07286d]">অ্যাডমিন কার্যক্রম</h2><div className="mt-3 flex flex-wrap gap-2">{ADMIN_LINKS.map(({ id, label }) => <button key={id} type="button" onClick={() => setAdminTab(id)} aria-pressed={adminTab === id} className={`rounded-xl px-3 py-2 text-xs font-semibold ${adminTab === id ? "bg-[#07286d] text-white" : "bg-sky-50 text-sky-700"}`}>{label}</button>)}</div></section>}
         {isAdmin && <div hidden={adminTab === null}><AdminDashboardClient key={user.id} tab={adminTab ?? "overview"} setTab={setAdminTab} /></div>}

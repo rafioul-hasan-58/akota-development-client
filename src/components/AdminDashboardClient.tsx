@@ -3,20 +3,21 @@
 import { displayStatus, formatNumber } from "@/lib/locale";
 
 import { MonthlyDeposits } from "./MonthlyDeposits";
+import { UserManagement } from "./UserManagement";
 
 import { useState } from "react";
 
 
-import { Search, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 
 import { formatBDT, PORTFOLIO_INVESTMENTS } from "@/lib/mock-data";
 
 const INITIAL_MEMBERS = [
-  { id: "AKG-2024-018", name: "Rafioul Sourav", email: "member@akotagroup.org", shares: 2, deposited: 144000, status: "Active" },
-  { id: "AKG-2024-019", name: "Nusrat Jahan", email: "nusrat@example.com", shares: 3, deposited: 216000, status: "Active" },
-  { id: "AKG-2025-020", name: "Hasan Ahmed", email: "hasan@example.com", shares: 1, deposited: 48000, status: "Active" },
-  { id: "AKG-2026-021", name: "Farhana Islam", email: "farhana@example.com", shares: 2, deposited: 0, status: "Pending" },
+  { id: "AKG-2024-018", name: "Rafioul Sourav", email: "member@akotagroup.org", shares: 2, deposited: 144000, status: "Active", createdAt: "2024-02-10T09:00:00+06:00" },
+  { id: "AKG-2024-019", name: "Nusrat Jahan", email: "nusrat@example.com", shares: 3, deposited: 216000, status: "Active", createdAt: "2024-07-15T10:00:00+06:00" },
+  { id: "AKG-2025-020", name: "Hasan Ahmed", email: "hasan@example.com", shares: 1, deposited: 48000, status: "Active", createdAt: "2025-03-20T11:00:00+06:00" },
+  { id: "AKG-2026-021", name: "Farhana Islam", email: "farhana@example.com", shares: 2, deposited: 0, status: "Pending", createdAt: "2026-11-05T12:00:00+06:00" },
 ];
 const INITIAL_DEPOSITS = [
   { id: "REVIEW-001", memberId: "AKG-2024-018", name: "Rafioul Sourav", amount: 4000, method: "বিকাশ", reference: "BK102", status: "Pending" },
@@ -31,13 +32,11 @@ export function AdminDashboardClient({ tab, setTab }: { tab: AdminTab; setTab: (
   const { user } = useAuth();
   const [emailUpdates, setEmailUpdates] = useState(true);
   const [savedUpdates, setSavedUpdates] = useState(true);
-  const [members, setMembers] = useState(INITIAL_MEMBERS);
+  const [members] = useState(INITIAL_MEMBERS);
   const [deposits] = useState(INITIAL_DEPOSITS);
-  const [search, setSearch] = useState("");
   const [notice, setNotice] = useState("");
   const pending = deposits.filter((deposit) => deposit.status === "Pending");
   const totalDeposited = members.reduce((total, member) => total + member.deposited, 0);
-  const filteredMembers = members.filter((member) => `${member.name} ${member.email} ${member.id}`.toLowerCase().includes(search.trim().toLowerCase()));
 
   if (user?.accountRole !== "admin") return null;
 
@@ -59,13 +58,7 @@ export function AdminDashboardClient({ tab, setTab }: { tab: AdminTab; setTab: (
           </div>
         </div>}
 
-        {tab === "members" && <section className={panel}>
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center"><h2 className="text-lg font-bold text-[#07286d]">ব্যবহারকারী ব্যবস্থাপনা</h2><label className="flex items-center gap-2 rounded-xl border border-sky-200 px-3 py-2"><Search className="h-4 w-4 text-slate-400" /><input aria-label="সদস্য খুঁজুন" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="নাম, ইমেইল বা আইডি দিয়ে খুঁজুন" className="min-w-0 bg-transparent text-sm outline-none" /></label></div>
-          <div className="mt-5 divide-y divide-sky-100">
-            {filteredMembers.map((member) => <div key={member.id} className="flex flex-col justify-between gap-4 py-5 sm:flex-row sm:items-center"><div className="min-w-0"><h3 className="font-bold text-[#07286d]">{member.name}</h3><p className="mt-1 break-all text-xs text-slate-500">{member.id} · {member.email}</p><p className="mt-2 text-sm text-slate-600">{formatNumber(member.shares)} শেয়ার · {formatBDT(member.deposited)}  জমা হয়েছে</p></div><div className="flex shrink-0 items-center gap-3"><Status value={member.status} />{member.status === "Pending" && <button type="button" className={action} onClick={() => { setMembers((items) => items.map((item) => item.id === member.id ? { ...item, status: "Active" } : item)); setNotice(`${member.name}-এর সদস্যপদ সক্রিয় হয়েছে।`); }}>সক্রিয় করুন</button>}</div></div>)}
-            {filteredMembers.length === 0 && <p className="py-10 text-center text-sm text-slate-500">কোনো সদস্য পাওয়া যায়নি।</p>}
-          </div>
-        </section>}
+        {tab === "members" && <UserManagement />}
 
         {tab === "deposits" && <MonthlyDeposits />}
 

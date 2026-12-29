@@ -12,7 +12,11 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
   const { path } = await context.params;
   const action = path[1];
   const adminProfile = path.length === 4 && path[1] === "users" && /^[a-f\d]{24}$/i.test(path[2]) && path[3] === "profile";
-  const allowed = path[0] === "auth" && (
+  const usersRoute = path[0] === "users" && (
+    (path.length === 1 && request.method === "GET") ||
+    (path.length === 2 && /^[a-f\d]{24}$/i.test(path[1]) && ["GET", "PATCH", "DELETE"].includes(request.method))
+  );
+  const allowed = usersRoute || path[0] === "auth" && (
     (path.length === 2 && ((request.method === "POST" && POST_ACTIONS.has(action)) || (request.method === "GET" && action === "me") || (request.method === "PATCH" && action === "profile"))) ||
     (request.method === "PATCH" && adminProfile)
   );
@@ -28,9 +32,15 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
   if (!base) return failure(503, "API সংযোগ এখনো প্রস্তুত নয়। পরে আবার চেষ্টা করুন।");
   try {
     const url = new URL(`${base}/${path.join("/")}`);
+    if (usersRoute && path.length === 1) {
+      for (const key of ["search", "role", "status", "page", "limit"]) {
+        const value = request.nextUrl.searchParams.get(key);
+        if (value !== null) url.searchParams.set(key, value);
+      }
+    }
     if (!["https:", "http:"].includes(url.protocol)) return failure(503, "API সংযোগের ঠিকানা সঠিক নয়।");
     let body: string | undefined;
-    if (request.method !== "GET" && action !== "logout") {
+    if (["POST", "PATCH"].includes(request.method) && action !== "logout") {
       if (!request.headers.get("content-type")?.includes("application/json")) return failure(400, "JSON তথ্য পাঠান।");
       try { body = JSON.stringify(await request.json()); } catch { return failure(400, "অনুরোধের তথ্য সঠিক নয়।"); }
     }
@@ -51,7 +61,7 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
     const retryAfter = upstream.headers.get("retry-after");
     if (retryAfter) response.headers.set("Retry-After", retryAfter);
     if (newToken) response.cookies.set(COOKIE, newToken, cookieOptions);
-    if ((upstream.ok && payload.success && ["logout", "change-password", "reset-password"].includes(action)) || (upstream.status === 401 && (action === "me" || action === "profile" || action === "users" || action === "logout"))) {
+    if ((upstream.ok && payload.success && ["logout", "change-password", "reset-password"].includes(action)) || (upstream.status === 401 && (usersRoute || action === "me" || action === "profile" || action === "users" || action === "logout"))) {
       response.cookies.set(COOKIE, "", { ...cookieOptions, maxAge: 0 });
     }
     return response;
@@ -63,3 +73,4 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
 export const GET = proxy;
 export const POST = proxy;
 export const PATCH = proxy;
+export const DELETE = proxy;

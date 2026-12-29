@@ -1,0 +1,25 @@
+import { api, type AdminUpdate, type UserProfile } from "./api";
+
+export type ManagedUser = UserProfile & { deletedAt: string | null; deletedBy: string | null };
+export type UserSummary = Pick<ManagedUser, "id" | "name" | "email" | "role" | "membershipNumber" | "mobileNumber" | "purchasedShareCount" | "monthlyInstallmentAmount" | "createdAt" | "updatedAt" | "deletedAt">;
+type UserPage = { items: UserSummary[]; total: number; page: number; totalPages: number; limit: number };
+export const usersApi = {
+  async listAll() {
+    const users = new Map<string, UserSummary>();
+    // Exhaust pagination before applying share/date filters or showing aggregate counts.
+    for (let page = 1; ; page++) {
+      const { data } = await api<UserPage>(`/users?status=ALL&limit=100&page=${page}`);
+      for (const user of data.items) users.set(user.id, user);
+      if (page >= data.totalPages) return [...users.values()];
+      if (!data.items.length) throw new Error("ইউজার তালিকা পরিবর্তিত হয়েছে। আবার লোড করুন।");
+    }
+  },
+  get: (id: string) => api<ManagedUser>(`/users/${encodeURIComponent(id)}`),
+  update: (id: string, updates: Omit<AdminUpdate, "membershipNumber">) => api<ManagedUser>(`/users/${encodeURIComponent(id)}`, "PATCH", updates),
+  deactivate: (id: string) => api<{ id: string; deletedAt: string; deletedBy: string }>(`/users/${encodeURIComponent(id)}`, "DELETE"),
+};
+export const userDate = (date: string) => new Date(date).toLocaleDateString("bn-BD", { timeZone: "Asia/Dhaka", year: "numeric", month: "short", day: "numeric" });
+export function filterUsers(users: UserSummary[], search: string, shares: string, newest: boolean) {
+  return users.filter(user => !user.deletedAt && `${user.name} ${user.email} ${user.membershipNumber ?? ""} ${user.mobileNumber ?? ""}`.toLowerCase().includes(search.trim().toLowerCase()) && (shares === "" || (shares === "unset" ? user.purchasedShareCount == null : user.purchasedShareCount === Number(shares))))
+    .sort((a, b) => (newest ? -1 : 1) * (Date.parse(a.createdAt) - Date.parse(b.createdAt)) || a.id.localeCompare(b.id));
+}
