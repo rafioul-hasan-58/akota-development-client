@@ -13,7 +13,7 @@ const MEMBER_LINKS = [
   { href: "/dashboard/overview", label: "ওভারভিউ", icon: LayoutGrid },
 ];
 const ADMIN_LINKS = [
-  { href: "/dashboard?admin=members", label: "ইউজার ম্যানেজমেন্ট", icon: Users },
+  { href: "/admin/users", label: "ইউজার ম্যানেজমেন্ট", icon: Users },
   { href: "/admin/deposits", label: "মাসিক ডিপোজিট", icon: ReceiptText },
   { href: "/dashboard?admin=settings", label: "সেটিংস", icon: Settings },
 ];

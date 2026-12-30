@@ -56,8 +56,9 @@ export function DashboardClient({ initialTab = "overview", initialAdminTab = nul
   const [adminTab, updateAdminTab] = useState<AdminTab | null>(initialAdminTab);
   const depositRoute = initialAdminTab === "deposits";
   const setAdminTab = (tab: AdminTab) => {
+    if (tab === "members") { router.push("/admin/users"); return; }
     if (tab === "deposits") { router.push("/admin/deposits"); return; }
-    if (depositRoute) { router.push(`/dashboard?admin=${tab}`); return; }
+    if (depositRoute || initialAdminTab === "members") { router.push(`/dashboard?admin=${tab}`); return; }
     updateAdminTab(tab);
   };
   const [now, setNow] = useState(() => Date.now());
