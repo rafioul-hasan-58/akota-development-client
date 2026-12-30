@@ -33,7 +33,7 @@ Both POST routes take the same body:
 
 `months` must contain 1–12 distinct integers from 1 through 12. Methods are CASH, BKASH, NOGOD or BANK. `paidOn` is an ISO date/time; use an explicit timezone.
 
-Shares always come from the member's current `User.shares`. Clients cannot send shares, amount or receivedBy. Each selected month saves `amount = shares × 2000`, its shares snapshot, the payment time and the authenticated cashier's ID. Only active USER accounts with at least one share can receive new payments.
+Shares always come from the member's current `User.shares`. Clients cannot send shares, amount or receivedBy. Each selected month saves `amount = shares × 2000`, its shares snapshot, the payment time and the authenticated cashier's ID. Active accounts of all roles (USER, ADMIN, SUPER_ADMIN) with at least one share can receive new payments. Only admins and super admins can record payments.
 
 `fine` is optional and represents the **total fine for the batch** in whole BDT. If omitted, each selected late month incurs `shares × 200`. The deadline is the first Friday of that month at 19:00 Asia/Dhaka; exactly at the deadline is on time. An explicit total is divided across selected late months in chronological order, with any remainder assigned one taka at a time to the earliest months. On-time months retain zero fine. `fine: 0` waives fines; a positive fine when no selected month is late is rejected.
 

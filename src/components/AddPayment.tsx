@@ -56,7 +56,7 @@ function PaymentForm() {
   useEffect(() => {
     let cancelled = false;
     usersApi.listAll().then(data => {
-      if (!cancelled) setMembers(data.filter(member => member.role === "USER" && member.status === "ACTIVE").sort((a, b) => a.name.localeCompare(b.name, "bn")));
+      if (!cancelled) setMembers(data.filter(member => member.status === "ACTIVE").sort((a, b) => a.name.localeCompare(b.name, "bn")));
     }).catch(cause => { if (!cancelled) setMemberError(errorMessage(cause)); }).finally(() => { if (!cancelled) setMemberLoading(false); });
     return () => { cancelled = true; };
   }, [memberRetry]);

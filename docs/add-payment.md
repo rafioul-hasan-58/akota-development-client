@@ -2,7 +2,7 @@
 
 Open the admin menu → Monthly Deposits to view recent deposits at `/admin/deposits`. The list defaults to the current Bangladesh calendar year, supports choosing another year, and sorts records by payment date (newest first). It combines the existing per-member/year history endpoints with at most five concurrent requests. Loading, empty, and retry states are provided.
 
-Click **+ Add Deposit** to open the Bengali Add Payment screen at `/admin/deposits/add`; its back link returns to recent deposits. ADMIN and SUPER_ADMIN can use it; the server also authorizes every write. The member picker loads all pages of the existing user directory and shows active members supported by the payment API.
+Click **+ Add Deposit** to open the Bengali Add Payment screen at `/admin/deposits/add`. Use the admin menu's Monthly Deposits entry to return to recent deposits. ADMIN and SUPER_ADMIN can use it; the server also authorizes every write. The member picker loads all pages of the existing user directory and shows active members supported by the payment API.
 
 The form offers four compact year buttons (25, 26, 27, 28) and minimal month buttons supporting multiple unpaid months. Shares always come from the member's current User.shares; the cashier cannot override them. Saved payments retain that snapshot without changing the member profile.
 

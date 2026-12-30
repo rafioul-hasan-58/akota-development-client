@@ -2,7 +2,6 @@
 
 import { displayStatus, formatNumber } from "@/lib/locale";
 
-import Link from "next/link";
 import { AddPayment } from "./AddPayment";
 import { CashierPayments } from "./CashierPayments";
 import { UserManagement } from "./UserManagement";
@@ -35,7 +34,7 @@ export function AdminDashboardClient({ tab, setTab, depositForm = false }: { tab
 
         {tab === "members" && <UserManagement />}
 
-        {tab === "deposits" && (depositForm ? <div className="mx-auto max-w-lg space-y-4"><Link href="/admin/deposits" className="inline-flex min-h-11 items-center text-sm font-semibold text-sky-700">? ?????????? ???</Link><AddPayment /></div> : <CashierPayments />)}
+        {tab === "deposits" && (depositForm ? <div className="mx-auto max-w-lg"><AddPayment /></div> : <CashierPayments />)}
 
         {tab === "loans" && <section className={panel}><h2 className="text-lg font-bold text-[#07286d]">লোন ম্যানেজমেন্ট</h2><p className="mt-2 text-sm text-slate-500">লোন ম্যানেজমেন্ট এখনো চালু হয়নি।</p></section>}
 

@@ -30,7 +30,7 @@ function RecentDeposits() {
     let cancelled = false;
     async function load() {
       try {
-        const members = (await usersApi.listAll()).filter(member => member.role === "USER");
+        const members = await usersApi.listAll();
         const deposits: Deposit[] = [];
         // The API exposes payment history per member/year. Limit concurrent requests.
         for (let offset = 0; offset < members.length; offset += 5) {
