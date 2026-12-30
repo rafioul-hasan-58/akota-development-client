@@ -51,11 +51,17 @@ const TABS: {
   { id: "profile", label: "প্রোফাইল", icon: User },
 ];
 
-export function DashboardClient() {
+export function DashboardClient({ initialTab = "overview", initialAdminTab = null, depositForm = false }: { initialTab?: TabId; initialAdminTab?: AdminTab | null; depositForm?: boolean }) {
   const router = useRouter();
   const { user, isHydrated, logout } = useAuth();
-  const [activeTab, setActiveTab] = useState<TabId>("overview");
-  const [adminTab, setAdminTab] = useState<AdminTab | null>(null);
+  const [activeTab, setActiveTab] = useState<TabId>(initialTab);
+  const [adminTab, updateAdminTab] = useState<AdminTab | null>(initialAdminTab);
+  const depositRoute = initialAdminTab === "deposits";
+  const setAdminTab = (tab: AdminTab) => {
+    if (tab === "deposits") { router.push("/admin/deposits"); return; }
+    if (depositRoute) { router.push(`/dashboard?admin=${tab}`); return; }
+    updateAdminTab(tab);
+  };
   const [overview, setOverview] = useState<PaymentOverview | null>(null);
   const [paymentError, setPaymentError] = useState("");
   const paymentUserId = user?.id;
@@ -66,7 +72,10 @@ export function DashboardClient() {
     return () => { cancelled = true; };
   }, [paymentUserId]);
   const isAdmin = user?.accountRole === "admin";
-  const selectTab = (tab: TabId) => { setAdminTab(null); setActiveTab(tab); };
+  const selectTab = (tab: TabId) => {
+    if (depositRoute) { router.push(`/dashboard?tab=${tab}`); return; }
+    updateAdminTab(null); setActiveTab(tab);
+  };
 
   if (!isHydrated) {
     return (
@@ -104,6 +113,10 @@ export function DashboardClient() {
         </div>
       </div>
     );
+  }
+
+  if (depositRoute && !isAdmin) {
+    return <main className="mx-auto max-w-lg space-y-4 px-4 py-8"><p role="alert">শুধু অ্যাডমিন মাসিক জমা পরিচালনা করতে পারবেন।</p><Link href="/dashboard" className="inline-flex min-h-11 items-center font-semibold text-sky-700">ড্যাশবোর্ডে ফিরুন</Link></main>;
   }
 
   // The profile API does not provide account balances or payment schedules.
@@ -156,7 +169,7 @@ export function DashboardClient() {
 
         {paymentError && <p role="alert" className="mb-4 text-rose-700">{paymentError}</p>}
         {isAdmin && <section className="mb-4 hidden rounded-2xl border border-sky-100 bg-white p-4 sm:block"><h2 className="text-sm font-bold text-[#07286d]">অ্যাডমিন কার্যক্রম</h2><div className="mt-3 flex flex-wrap gap-2">{ADMIN_LINKS.map(({ id, label }) => <button key={id} type="button" onClick={() => setAdminTab(id)} aria-pressed={adminTab === id} className={`rounded-xl px-3 py-2 text-xs font-semibold ${adminTab === id ? "bg-[#07286d] text-white" : "bg-sky-50 text-sky-700"}`}>{label}</button>)}</div></section>}
-        {isAdmin && <div hidden={adminTab === null}><AdminDashboardClient key={user.id} tab={adminTab ?? "overview"} setTab={setAdminTab} /></div>}
+        {isAdmin && <div hidden={adminTab === null}><AdminDashboardClient key={user.id} tab={adminTab ?? "overview"} setTab={setAdminTab} depositForm={depositForm} /></div>}
         <AnimatePresence mode="wait">
           {(!isAdmin || adminTab === null) && activeTab === "overview" && (
             <motion.div
