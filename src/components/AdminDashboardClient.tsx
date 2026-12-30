@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { AddPayment } from "./AddPayment";
 import { CashierPayments } from "./CashierPayments";
 import { UserManagement } from "./UserManagement";
+import { AdminOverview } from "./AdminOverview";
 
 import { useState } from "react";
 
@@ -34,7 +35,7 @@ export function AdminDashboardClient({ tab, setTab, depositForm = false }: { tab
         {notice && <p role="status" className="mb-5 rounded-2xl bg-emerald-50 p-4 text-sm text-emerald-800">{notice}</p>}
 
         {tab === "settings" && <section className={panel}><h1 className="text-lg font-bold text-[#07286d]">সেটিংস</h1><p className="mt-2 text-sm text-slate-500">এই সেশনের অ্যাডমিন বিজ্ঞপ্তির পছন্দ।</p><form onSubmit={event => { event.preventDefault(); setSavedUpdates(emailUpdates); setNotice("এই সেশনে পছন্দ সংরক্ষিত হয়েছে। কোনো ইমেইল পাঠানো হবে না।"); }}><label className="my-5 flex items-center gap-3 text-sm text-slate-700"><input type="checkbox" checked={emailUpdates} onChange={event => setEmailUpdates(event.target.checked)} className="h-5 w-5 accent-sky-700" />জমা যাচাইয়ের বিজ্ঞপ্তি গ্রহণ করুন</label><button type="submit" disabled={emailUpdates === savedUpdates} className={action + " disabled:opacity-50"}>পছন্দ সংরক্ষণ করুন</button></form></section>}
-        {tab === "overview" && <section className={panel}><h1 className="text-lg font-bold">অ্যাডমিন ড্যাশবোর্ড</h1><div className="mt-4 flex gap-3"><button className={action} onClick={() => setTab("members")}>সদস্য তালিকা</button><button className={action} onClick={() => setTab("deposits")}>মাসিক পেমেন্ট</button></div></section>}
+        {tab === "overview" && <AdminOverview setTab={setTab} />}
 
         {tab === "members" && <UserManagement />}
 

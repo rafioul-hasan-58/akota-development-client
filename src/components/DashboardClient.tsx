@@ -192,7 +192,7 @@ export function DashboardClient({ initialTab = "overview", initialAdminTab = nul
       <main className="mx-auto w-full max-w-lg px-4 pt-5">
 
         {isAdmin && <section className="mb-4 hidden rounded-2xl border border-sky-100 bg-white p-4 sm:block"><h2 className="text-sm font-bold text-[#07286d]">অ্যাডমিন কার্যক্রম</h2><div className="mt-3 flex flex-wrap gap-2">{ADMIN_LINKS.map(({ id, label }) => <Link key={id} href={adminTabHref(id)} aria-current={adminTab === id ? "page" : undefined} className={`rounded-xl px-3 py-2 text-xs font-semibold ${adminTab === id ? "bg-gradient-to-r from-sky-500 via-sky-600 to-blue-700 text-white shadow-md shadow-sky-200/60" : "bg-sky-soft text-sky-700"}`}>{label}</Link>)}</div></section>}
-        {isAdmin && <div hidden={adminTab === null}><AdminDashboardClient key={user.id} tab={adminTab ?? "overview"} setTab={setAdminTab} depositForm={depositForm} /></div>}
+        {isAdmin && adminTab !== null && <AdminDashboardClient key={user.id} tab={adminTab} setTab={setAdminTab} depositForm={depositForm} />}
         <AnimatePresence mode="wait">
           {(!isAdmin || adminTab === null) && activeTab === "overview" && (
             <motion.div
