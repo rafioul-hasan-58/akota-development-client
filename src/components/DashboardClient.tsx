@@ -27,7 +27,7 @@ import { useAuth } from "@/components/AuthProvider";
 import { MemberPayments } from "@/components/MemberPayments";
 import { paymentsApi, type PaymentOverview, type RecentPaymentsPage } from "@/lib/payments";
 import { errorMessage } from "@/lib/api";
-import { AdminMenu, ADMIN_LINKS } from "@/components/AdminMenu";
+import { AdminMenu, ADMIN_LINKS, adminTabHref } from "@/components/AdminMenu";
 import { AdminDashboardClient, type AdminTab } from "@/components/AdminDashboardClient";
 import { ProfileEditor } from "@/components/ProfileEditor";
 import {
@@ -43,7 +43,7 @@ const TABS: {
   label: string;
   icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
 }[] = [
-  { id: "overview", label: "সারসংক্ষেপ", icon: LayoutGrid },
+  { id: "overview", label: "ওভারভিউ", icon: LayoutGrid },
   { id: "deposits", label: "জমা", icon: ReceiptText },
   { id: "investments", label: "বিনিয়োগ", icon: PieChart },
   { id: "profile", label: "প্রোফাইল", icon: User },
@@ -53,13 +53,10 @@ export function DashboardClient({ initialTab = "overview", initialAdminTab = nul
   const router = useRouter();
   const { user, isHydrated, logout } = useAuth();
   const activeTab = initialTab;
-  const [adminTab, updateAdminTab] = useState<AdminTab | null>(initialAdminTab);
+  const adminTab = initialAdminTab;
   const depositRoute = initialAdminTab === "deposits";
   const setAdminTab = (tab: AdminTab) => {
-    if (tab === "members") { router.push("/admin/users"); return; }
-    if (tab === "deposits") { router.push("/admin/deposits"); return; }
-    if (depositRoute || initialAdminTab === "members") { router.push(`/dashboard?admin=${tab}`); return; }
-    updateAdminTab(tab);
+    router.push(adminTabHref(tab));
   };
   const [now, setNow] = useState(() => Date.now());
   const [retry, setRetry] = useState(0);
@@ -103,7 +100,6 @@ export function DashboardClient({ initialTab = "overview", initialAdminTab = nul
     return () => { cancelled = true; };
   }, [paymentUserId, isAdmin, showOverview, year, recentKey]);
   const selectTab = (tab: TabId) => {
-    updateAdminTab(null);
     router.push(`/dashboard/${tab}`);
   };
 
@@ -125,7 +121,7 @@ export function DashboardClient({ initialTab = "overview", initialAdminTab = nul
           শুধু সদস্যদের জন্য
         </h1>
         <p className="mt-2 text-[14px] text-slate-600">
-          আপনার জমা, বিনিয়োগ ও সারসংক্ষেপ দেখতে লগইন করুন।
+          আপনার জমা, বিনিয়োগ ও ওভারভিউ দেখতে লগইন করুন।
         </p>
         <div className="mt-6 flex w-full flex-col gap-2.5">
           <Link
@@ -167,7 +163,7 @@ export function DashboardClient({ initialTab = "overview", initialAdminTab = nul
       <header className="sticky top-0 z-30 border-b border-sky-100/80 bg-white/85 backdrop-blur-lg">
         <div className="mx-auto flex min-h-22 max-w-lg items-center justify-between gap-2 px-4">
           <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
-          {isAdmin && <AdminMenu active={adminTab} onSelect={setAdminTab} />}
+          {isAdmin && <AdminMenu active={adminTab} />}
           <Link href="/" className="group flex min-w-0 items-center gap-1.5 sm:gap-2.5">
             <BrandBadge />
             <div className="min-w-0 leading-tight">
@@ -195,7 +191,7 @@ export function DashboardClient({ initialTab = "overview", initialAdminTab = nul
       {/* Main Mobile Content Area */}
       <main className="mx-auto w-full max-w-lg px-4 pt-5">
 
-        {isAdmin && <section className="mb-4 hidden rounded-2xl border border-sky-100 bg-white p-4 sm:block"><h2 className="text-sm font-bold text-[#07286d]">অ্যাডমিন কার্যক্রম</h2><div className="mt-3 flex flex-wrap gap-2">{ADMIN_LINKS.map(({ id, label }) => <button key={id} type="button" onClick={() => setAdminTab(id)} aria-pressed={adminTab === id} className={`rounded-xl px-3 py-2 text-xs font-semibold ${adminTab === id ? "bg-gradient-to-r from-sky-500 via-sky-600 to-blue-700 text-white shadow-md shadow-sky-200/60" : "bg-sky-50 text-sky-700"}`}>{label}</button>)}</div></section>}
+        {isAdmin && <section className="mb-4 hidden rounded-2xl border border-sky-100 bg-white p-4 sm:block"><h2 className="text-sm font-bold text-[#07286d]">অ্যাডমিন কার্যক্রম</h2><div className="mt-3 flex flex-wrap gap-2">{ADMIN_LINKS.map(({ id, label }) => <Link key={id} href={adminTabHref(id)} aria-current={adminTab === id ? "page" : undefined} className={`rounded-xl px-3 py-2 text-xs font-semibold ${adminTab === id ? "bg-gradient-to-r from-sky-500 via-sky-600 to-blue-700 text-white shadow-md shadow-sky-200/60" : "bg-sky-50 text-sky-700"}`}>{label}</Link>)}</div></section>}
         {isAdmin && <div hidden={adminTab === null}><AdminDashboardClient key={user.id} tab={adminTab ?? "overview"} setTab={setAdminTab} depositForm={depositForm} /></div>}
         <AnimatePresence mode="wait">
           {(!isAdmin || adminTab === null) && activeTab === "overview" && (
@@ -226,7 +222,7 @@ export function DashboardClient({ initialTab = "overview", initialAdminTab = nul
                       স্বাগতম, {user.name}
                     </p>
                     <h1 className="mt-1 text-[30px] font-extrabold tracking-tight">
-                      {!current ? "লোড হচ্ছে…" : paymentError ? "তথ্য পাওয়া যায়নি" : formatBDT(overview?.totalFund ?? null)}
+                      {!current ? "লোড হচ্ছে…" : formatBDT(overview?.totalFund ?? 0)}
                     </h1>
                     <p className="mt-0.5 text-[12px] text-sky-100/90">
                       মোট তহবিল
@@ -250,7 +246,7 @@ export function DashboardClient({ initialTab = "overview", initialAdminTab = nul
                     ঋণ
                   </p>
                   <p className="mt-0.5 text-[18px] font-extrabold text-rose-600">
-                    তথ্য পাওয়া যায়নি
+                    {formatBDT(0)}
                   </p>
                 </div>
 
@@ -274,7 +270,7 @@ export function DashboardClient({ initialTab = "overview", initialAdminTab = nul
                     মোট বিনিয়োগ
                   </p>
                   <p className="mt-0.5 text-[18px] font-extrabold text-[#07286d]">
-                    তথ্য পাওয়া যায়নি
+                    {formatBDT(0)}
                   </p>
                 </div>
                 <div className="rounded-2xl border border-sky-100 bg-white p-4 shadow-sm shadow-sky-100/60">
@@ -285,7 +281,7 @@ export function DashboardClient({ initialTab = "overview", initialAdminTab = nul
                     মোট তহবিল
                   </p>
                   <p className="mt-0.5 text-[18px] font-extrabold text-[#07286d]">
-                    {!current ? "লোড হচ্ছে…" : paymentError ? "তথ্য পাওয়া যায়নি" : formatBDT(overview?.totalFund ?? null)}
+                    {!current ? "লোড হচ্ছে…" : formatBDT(overview?.totalFund ?? 0)}
                   </p>
                 </div>
               </div>
@@ -506,7 +502,6 @@ export function DashboardClient({ initialTab = "overview", initialAdminTab = nul
               <Link
                 key={tab.id}
                 href={`/dashboard/${tab.id}`}
-                onClick={() => updateAdminTab(null)}
                 aria-current={isActive ? "page" : undefined}
                 className={`relative flex flex-col items-center gap-1 rounded-2xl py-1.5 transition-colors ${
                   isActive ? "text-sky-600" : "text-slate-400 hover:text-slate-600"
