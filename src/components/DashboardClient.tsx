@@ -31,6 +31,7 @@ import { errorMessage } from "@/lib/api";
 import { AdminMenu, ADMIN_LINKS, adminTabHref } from "@/components/AdminMenu";
 import { AdminDashboardClient, type AdminTab } from "@/components/AdminDashboardClient";
 import { ProfileEditor } from "@/components/ProfileEditor";
+import { UserRoleBadge } from "@/components/UserRoleBadge";
 import {
   MONTHLY_GROWTH_BARS,
   PORTFOLIO_INVESTMENTS,
@@ -451,8 +452,9 @@ export function DashboardClient({ initialTab = "overview", initialAdminTab = nul
                 <h1 className="mt-3 text-[19px] font-extrabold text-[#07286d]">
                   {user.name}
                 </h1>
-                <p className="text-[12.5px] font-medium text-sky-600">
-                  {isAdmin ? "প্রশাসক" : "সদস্য"} • {user.id}
+                <p className="break-words text-[12.5px] font-medium text-sky-600">
+                  <UserRoleBadge role={user.role} />
+                  <span className="mt-1 block">সদস্য নম্বর: {user.membershipNumber || "দেওয়া হয়নি"}</span>
                 </p>
 
                 <div className="mt-5 w-full divide-y divide-sky-100 rounded-2xl bg-sky-50/50 text-left">

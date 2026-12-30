@@ -35,6 +35,38 @@ function load(path, dependencies) {
   new Function("require", "module", "exports", code)(name => dependencies[name], compiled, compiled.exports);
   return compiled.exports;
 }
+
+test("only super admins can change another non-super-admin role", () => {
+  const { canManageUserRole } = load("src/lib/users.ts", { "./api": {} });
+  const target = { id: "member", role: "USER" };
+  assert.equal(canManageUserRole(null, target), false);
+  assert.equal(canManageUserRole({ id: "admin", role: "ADMIN" }, target), false);
+  assert.equal(canManageUserRole({ id: "user", role: "USER" }, target), false);
+  assert.equal(canManageUserRole({ id: "super", role: "SUPER_ADMIN" }, target), true);
+  assert.equal(canManageUserRole({ id: "super", role: "SUPER_ADMIN" }, { ...target, role: "ADMIN" }), true);
+  assert.equal(canManageUserRole({ id: "super", role: "SUPER_ADMIN" }, { ...target, role: "SUPER_ADMIN" }), false);
+  assert.equal(canManageUserRole({ id: "member", role: "SUPER_ADMIN" }, target), false);
+});
+
+test("role updates send only role to the authenticated role endpoint", async t => {
+  const calls = [];
+  const { usersApi } = load("src/lib/users.ts", { "./api": { api: async (...args) => { calls.push(args); return { data: {} }; } } });
+  const id = "0123456789abcdef01234567";
+  await usersApi.setRole(id, "ADMIN");
+  assert.deepEqual(calls, [[`/users/${id}/role`, "PATCH", { role: "ADMIN" }]]);
+  const next = requireDependency("next/server");
+  const route = load("src/app/api/backend/[...path]/route.ts", { "next/server": next, "@/lib/request-origin": { isAllowedRequestOrigin } });
+  const originalBase = process.env.API_BASE_URL;
+  process.env.API_BASE_URL = "https://backend.example.test/api/v1";
+  t.after(() => { if (originalBase === undefined) delete process.env.API_BASE_URL; else process.env.API_BASE_URL = originalBase; });
+  const fetchMock = t.mock.method(globalThis, "fetch", async () => Response.json({ success: true, statusCode: 200, data: { id, role: "ADMIN" } }));
+  const response = await route.PATCH(new next.NextRequest(`https://client.example.test/api/backend/users/${id}/role`, { method: "PATCH", headers: { cookie: "akota_access_token=test-token", origin: "https://client.example.test", "Content-Type": "application/json" }, body: JSON.stringify({ role: "ADMIN" }) }), { params: Promise.resolve({ path: ["users", id, "role"] }) });
+  assert.equal(response.status, 200);
+  const [url, options] = fetchMock.mock.calls[0].arguments;
+  assert.equal(String(url), `https://backend.example.test/api/v1/users/${id}/role`);
+  assert.equal(options.headers.Authorization, "Bearer test-token");
+  assert.deepEqual(JSON.parse(options.body), { role: "ADMIN" });
+});
 test("users list exhausts pagination before share/date filtering and includes terminated accounts", async () => {
   const records = [
     { id: "1", name: "Older", email: "one@example.com", shares: 2, createdAt: "2024-01-01", status: "ACTIVE" },

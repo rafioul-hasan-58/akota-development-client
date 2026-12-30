@@ -5,7 +5,8 @@ import { BackButton } from "@/components/BackButton";
 
 import { Pencil, Save } from "lucide-react";
 import { useParams, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { UserRoleBadge } from "./UserRoleBadge";
 import { useAuth } from "./AuthProvider";
 import { UserActions, UserAvatar } from "./UserActions";
 import { MemberPayments } from "./MemberPayments";
@@ -43,7 +44,7 @@ export function ManagedUserDetails() {
     {notice && <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p>}
     {loading || (!error && user && user.id !== id) ? <p role="status">প্রোফাইল লোড হচ্ছে…</p> : error ? <div role="alert" className="rounded-xl bg-rose-50 p-4">{error}<button type="button" className="ml-2 min-h-11 underline" onClick={() => setRetry(value => value + 1)}>আবার চেষ্টা করুন</button></div> : user && <>
       <section className="relative rounded-3xl border border-sky-100 bg-white p-6 text-center shadow-sm">
-        <div className="absolute right-2 top-2"><UserActions target={user} onUpdate={() => { setActiveTab("details"); setEditing(true); }} onChanged={(updated, refreshed) => { setUser(updated); setEditing(false); setNotice(refreshed ? "ইউজার রিফ্রেশ হয়েছে। নতুন তথ্য দেখে আবার অ্যাকশন নির্বাচন করুন।" : updated.status === "ACTIVE" ? "অ্যাক্সেস চালু হয়েছে। " : "অ্যাক্সেস টার্মিনেট হয়েছে। ইউজার আর লগইন করতে পারবেন না।"); }} /></div>
+        <div className="absolute right-2 top-2"><UserActions target={user} onUpdate={() => { setActiveTab("details"); setEditing(true); }} onChanged={(updated, refreshed) => { setUser(updated); setEditing(false); setNotice(refreshed ? "ইউজার রিফ্রেশ হয়েছে। নতুন তথ্য দেখে আবার অ্যাকশন নির্বাচন করুন।" : updated.role !== user.role ? "ইউজারের রোল আপডেট হয়েছে।" : updated.status === "ACTIVE" ? "অ্যাক্সেস চালু হয়েছে। " : "অ্যাক্সেস টার্মিনেট হয়েছে। ইউজার আর লগইন করতে পারবেন না।"); }} /></div>
         <UserAvatar large /><h1 className="mt-4 break-words text-xl font-extrabold">{user.name}</h1><p className="mt-1 break-all text-sm text-slate-500">{user.email}</p>
         {canEdit && !editing && <button type="button" onClick={() => { setActiveTab("details"); setEditing(true); }} className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-sky-soft px-5 text-sm font-semibold text-sky-800 transition hover:bg-sky-soft-hover"><Pencil aria-hidden="true" className="h-4 w-4" />প্রোফাইল আপডেট</button>}
       </section>
@@ -60,7 +61,7 @@ export function ManagedUserDetails() {
       {editing && canEdit ? <UserEditForm key={user.id} user={user} onCancel={() => setEditing(false)} onSaved={updated => { setUser(updated); setEditing(false); setNotice("ইউজারের তথ্য আপডেট হয়েছে।"); }} /> : <>
         {[...new Set(PROFILE_TEXT_FIELDS.map(field => field.section))].map(section => <section key={section} className="rounded-3xl border border-sky-100 bg-white p-5 shadow-sm"><h2 className="font-bold">{section}</h2><dl className="mt-4 grid gap-4 sm:grid-cols-2">{PROFILE_TEXT_FIELDS.filter(field => field.section === section).map(field => <Detail key={field.name} label={field.label} value={user[field.name] || "দেওয়া হয়নি"} />)}</dl></section>)}
         <section className="rounded-3xl border border-sky-100 bg-white p-5 shadow-sm"><h2 className="font-bold">অ্যাকাউন্ট ডিটেইলস</h2><dl className="mt-4 grid gap-4 sm:grid-cols-2">
-          <Detail label="ইউজার আইডি" value={user.id} /><Detail label="রোল" value={user.role} />
+          <Detail label="সদস্য নম্বর" value={user.membershipNumber || "দেওয়া হয়নি"} /><Detail label="রোল" value={<UserRoleBadge role={user.role} />} />
           <Detail label="শেয়ার কাউন্ট" value={user.shares == null ? "দেওয়া হয়নি" : formatNumber(user.shares)} />
           <Detail label="রেজিস্ট্রেশন" value={userDate(user.createdAt)} />
         </dl></section>
@@ -72,7 +73,7 @@ export function ManagedUserDetails() {
     </>}
   </main>;
 }
-function Detail({ label, value }: { label: string; value: string }) { return <div className="min-w-0"><dt className="text-xs text-slate-500">{label}</dt><dd className="mt-1 whitespace-pre-wrap break-words text-sm font-medium">{value}</dd></div>; }
+function Detail({ label, value }: { label: string; value: ReactNode }) { return <div className="min-w-0"><dt className="text-xs text-slate-500">{label}</dt><dd className="mt-1 whitespace-pre-wrap break-words text-sm font-medium">{value}</dd></div>; }
 function UserEditForm({ user, onCancel, onSaved }: { user: ManagedUser; onCancel: () => void; onSaved: (user: ManagedUser) => void }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");

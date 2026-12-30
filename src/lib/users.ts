@@ -1,6 +1,7 @@
 import { api, ApiError, errorMessage, type AdminUpdate, type UserProfile } from "./api";
 
 export type AccessStatus = "ACTIVE" | "TERMINATED";
+export type EditableUserRole = "ADMIN" | "USER";
 export type ManagedUser = UserProfile;
 export type UserSummary = Pick<ManagedUser, "id" | "name" | "email" | "role" | "status" | "membershipNumber" | "mobileNumber" | "shares" | "createdAt">;
 type UserPage = { items: UserSummary[]; total: number; page: number; totalPages: number; limit: number };
@@ -18,7 +19,11 @@ export const usersApi = {
   get: (id: string) => api<ManagedUser>(`/users/${encodeURIComponent(id)}`),
   update: (id: string, updates: Omit<AdminUpdate, "membershipNumber">) => api<ManagedUser>(`/users/${encodeURIComponent(id)}`, "PATCH", updates),
   setStatus: (id: string, status: AccessStatus) => api<ManagedUser>(`/users/${encodeURIComponent(id)}/status`, "PATCH", { status }),
+  setRole: (id: string, role: EditableUserRole) => api<ManagedUser>(`/users/${encodeURIComponent(id)}/role`, "PATCH", { role }),
 };
+export function canManageUserRole(actor: Pick<UserProfile, "id" | "role"> | null, target: UserSummary) {
+  return !!actor && actor.role === "SUPER_ADMIN" && actor.id !== target.id && target.role !== "SUPER_ADMIN";
+}
 export function canManageUserAccess(actor: Pick<UserProfile, "id" | "role"> | null, target: UserSummary) {
   return !!actor && actor.id !== target.id && target.role !== "SUPER_ADMIN" &&
     (actor.role === "SUPER_ADMIN" || (actor.role === "ADMIN" && target.role === "USER"));

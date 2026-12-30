@@ -15,7 +15,7 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
   const usersRoute = path[0] === "users" && (
     (path.length === 1 && request.method === "GET") ||
     (path.length === 2 && /^[a-f\d]{24}$/i.test(path[1]) && ["GET", "PATCH"].includes(request.method)) ||
-    (path.length === 3 && /^[a-f\d]{24}$/i.test(path[1]) && path[2] === "status" && request.method === "PATCH")
+    (path.length === 3 && /^[a-f\d]{24}$/i.test(path[1]) && ["status", "role"].includes(path[2]) && request.method === "PATCH")
   );
   const paymentsRoute = path[0] === "payments" && (
     (path.length === 1 && request.method === "POST") ||
