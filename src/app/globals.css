@@ -5,6 +5,8 @@
   --color-foreground: #0b2447;
   --color-sky-brand: #0ea5e9;
   --color-sky-bright: #00a3ff;
+  --color-sky-soft: #bae6fd;
+  --color-sky-soft-hover: #7dd3fc;
   --color-navy-brand: #0a3b9e;
   --color-navy-deep: #07286d;
   --font-sans: var(--font-siliguri), var(--font-jakarta), system-ui, -apple-system, sans-serif;

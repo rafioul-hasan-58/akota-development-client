@@ -43,7 +43,7 @@ export function PaymentCalendar({ value, onChange }: { value: string; onChange: 
         const selected = date === value;
         return <button type="button" key={date} aria-label={`${formatNumber(i + 1)} ${MONTHS[view.month - 1]} ${formatNumber(view.year)}`} aria-pressed={selected} aria-current={date === today ? "date" : undefined} onClick={() => choose(date)} className={`min-h-11 rounded-xl text-sm font-semibold transition ${focusRing} ${selected ? "bg-sky-700 text-white shadow-md shadow-sky-200" : date === today ? "bg-sky-100 text-sky-700 ring-1 ring-inset ring-sky-200" : "hover:bg-sky-50"}`}>{formatNumber(i + 1)}</button>;
       })}</div>
-      <div className="mt-4 border-t border-sky-100 pt-3"><button type="button" onClick={() => choose(today)} className={`min-h-11 w-full rounded-xl bg-sky-50 text-sm font-semibold text-sky-700 hover:bg-sky-100 ${focusRing}`}>আজ</button></div>
+      <div className="mt-4 border-t border-sky-100 pt-3"><button type="button" onClick={() => choose(today)} className={`min-h-11 w-full rounded-xl bg-sky-soft text-sm font-semibold text-sky-700 hover:bg-sky-soft-hover ${focusRing}`}>আজ</button></div>
     </dialog>
   </>;
 }

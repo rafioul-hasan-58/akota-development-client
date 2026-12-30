@@ -179,7 +179,7 @@ export function DashboardClient({ initialTab = "overview", initialAdminTab = nul
           <Link
             href="/"
             aria-label="হোম"
-            className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-3 py-1.5 text-[12px] font-semibold text-sky-700 ring-1 ring-sky-200/70 transition-colors hover:bg-sky-100"
+            className="inline-flex items-center gap-1 rounded-full bg-sky-soft px-3 py-1.5 text-[12px] font-semibold text-sky-700 ring-1 ring-sky-200/70 transition-colors hover:bg-sky-soft-hover"
           >
             <Home className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">হোম</span>
@@ -191,7 +191,7 @@ export function DashboardClient({ initialTab = "overview", initialAdminTab = nul
       {/* Main Mobile Content Area */}
       <main className="mx-auto w-full max-w-lg px-4 pt-5">
 
-        {isAdmin && <section className="mb-4 hidden rounded-2xl border border-sky-100 bg-white p-4 sm:block"><h2 className="text-sm font-bold text-[#07286d]">অ্যাডমিন কার্যক্রম</h2><div className="mt-3 flex flex-wrap gap-2">{ADMIN_LINKS.map(({ id, label }) => <Link key={id} href={adminTabHref(id)} aria-current={adminTab === id ? "page" : undefined} className={`rounded-xl px-3 py-2 text-xs font-semibold ${adminTab === id ? "bg-gradient-to-r from-sky-500 via-sky-600 to-blue-700 text-white shadow-md shadow-sky-200/60" : "bg-sky-50 text-sky-700"}`}>{label}</Link>)}</div></section>}
+        {isAdmin && <section className="mb-4 hidden rounded-2xl border border-sky-100 bg-white p-4 sm:block"><h2 className="text-sm font-bold text-[#07286d]">অ্যাডমিন কার্যক্রম</h2><div className="mt-3 flex flex-wrap gap-2">{ADMIN_LINKS.map(({ id, label }) => <Link key={id} href={adminTabHref(id)} aria-current={adminTab === id ? "page" : undefined} className={`rounded-xl px-3 py-2 text-xs font-semibold ${adminTab === id ? "bg-gradient-to-r from-sky-500 via-sky-600 to-blue-700 text-white shadow-md shadow-sky-200/60" : "bg-sky-soft text-sky-700"}`}>{label}</Link>)}</div></section>}
         {isAdmin && <div hidden={adminTab === null}><AdminDashboardClient key={user.id} tab={adminTab ?? "overview"} setTab={setAdminTab} depositForm={depositForm} /></div>}
         <AnimatePresence mode="wait">
           {(!isAdmin || adminTab === null) && activeTab === "overview" && (
@@ -410,7 +410,7 @@ export function DashboardClient({ initialTab = "overview", initialAdminTab = nul
                           {item.note}
                         </p>
                       </div>
-                      <span className="shrink-0 rounded-full bg-sky-50 px-2.5 py-1 text-[11px] font-bold text-sky-700">
+                      <span className="shrink-0 rounded-full bg-sky-soft px-2.5 py-1 text-[11px] font-bold text-sky-700">
                         {item.amount}
                       </span>
                     </div>

@@ -3,6 +3,7 @@ import { BackButton } from "@/components/BackButton";
 
 
 
+import { Pencil, Save } from "lucide-react";
 import { useParams, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useAuth } from "./AuthProvider";
@@ -44,7 +45,7 @@ export function ManagedUserDetails() {
       <section className="relative rounded-3xl border border-sky-100 bg-white p-6 text-center shadow-sm">
         <div className="absolute right-2 top-2"><UserActions target={user} onUpdate={() => { setActiveTab("details"); setEditing(true); }} onChanged={(updated, refreshed) => { setUser(updated); setEditing(false); setNotice(refreshed ? "ইউজার রিফ্রেশ হয়েছে। নতুন তথ্য দেখে আবার অ্যাকশন নির্বাচন করুন।" : updated.status === "ACTIVE" ? "অ্যাক্সেস চালু হয়েছে। " : "অ্যাক্সেস টার্মিনেট হয়েছে। ইউজার আর লগইন করতে পারবেন না।"); }} /></div>
         <UserAvatar large /><h1 className="mt-4 break-words text-xl font-extrabold">{user.name}</h1><p className="mt-1 break-all text-sm text-slate-500">{user.email}</p>
-        {canEdit && !editing && <button type="button" onClick={() => { setActiveTab("details"); setEditing(true); }} className="mt-4 min-h-11 rounded-xl bg-sky-700 px-5 text-sm font-semibold text-white">প্রোফাইল আপডেট</button>}
+        {canEdit && !editing && <button type="button" onClick={() => { setActiveTab("details"); setEditing(true); }} className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-sky-soft px-5 text-sm font-semibold text-sky-800 transition hover:bg-sky-soft-hover"><Pencil aria-hidden="true" className="h-4 w-4" />প্রোফাইল আপডেট</button>}
       </section>
       <div role="tablist" aria-label="সদস্যের তথ্য" className="grid grid-cols-2 gap-2 rounded-2xl bg-sky-50 p-2">
         {(["details", "deposits"] as const).map(tab => <button key={tab} type="button" role="tab" id={`user-${tab}-tab`} aria-controls={`user-${tab}-panel`} aria-selected={activeTab === tab} tabIndex={activeTab === tab ? 0 : -1} onClick={() => setActiveTab(tab)} onKeyDown={event => {
@@ -94,7 +95,7 @@ function UserEditForm({ user, onCancel, onSaved }: { user: ManagedUser; onCancel
       <label className="min-w-0 text-xs font-medium text-slate-600">শেয়ার কাউন্ট<input name="shares" inputMode="numeric" defaultValue={user.shares ?? ""} className={inputClass} /></label>
       <p className="text-xs text-slate-500 sm:col-span-2">ঐচ্ছিক ঘর খালি করলে আগের তথ্য মুছে যাবে।</p>
       {error && <p role="alert" className="text-sm text-rose-700 sm:col-span-2">{error}</p>}
-      <button type="button" onClick={onCancel} className="min-h-11 rounded-xl border border-sky-200">বাতিল</button><button type="submit" className="min-h-11 rounded-xl bg-sky-700 text-white">{saving ? "সংরক্ষণ হচ্ছে…" : "সেভ করুন"}</button>
+      <button type="button" onClick={onCancel} className="min-h-11 rounded-xl border border-sky-200">বাতিল</button><button type="submit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-sky-700 text-white transition hover:bg-sky-800"><Save aria-hidden="true" className="h-4 w-4" />{saving ? "সংরক্ষণ হচ্ছে…" : "সেভ করুন"}</button>
     </fieldset>
   </form>;
 }
