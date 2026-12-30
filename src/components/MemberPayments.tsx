@@ -19,26 +19,27 @@ const STATUS = {
   latePaid: { label: "বিলম্বে পরিশোধিত", icon: Check, color: "border-amber-200 bg-gradient-to-br from-amber-50 to-white text-amber-700", badge: "bg-amber-100 text-amber-600" },
 };
 
-export function MemberPayments() {
+export function MemberPayments({ memberId, memberName }: { memberId?: string; memberName?: string } = {}) {
   const [year, setYear] = useState(2027);
   const [page, setPage] = useState(1);
   const [retry, setRetry] = useState(0);
   const [now, setNow] = useState(() => Date.now());
-  const [result, setResult] = useState<{ year: number; attempt: number; data: PaymentOverview | null; error: string } | null>(null);
-  const current = result?.year === year && result.attempt === retry ? result : null;
+  const [result, setResult] = useState<{ memberId?: string; year: number; attempt: number; data: PaymentOverview | null; error: string } | null>(null);
+  const current = result?.memberId === memberId && result?.year === year && result.attempt === retry ? result : null;
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 60_000);
     return () => window.clearInterval(timer);
   }, []);
   useEffect(() => {
     let cancelled = false;
-    paymentsApi.own(year).then(({ data }) => {
-      if (!cancelled) setResult({ year, attempt: retry, data, error: "" });
+    const request = memberId ? paymentsApi.member(memberId, year) : paymentsApi.own(year);
+    request.then(({ data }) => {
+      if (!cancelled) setResult({ memberId, year, attempt: retry, data, error: "" });
     }).catch(cause => {
-      if (!cancelled) setResult({ year, attempt: retry, data: null, error: errorMessage(cause) });
+      if (!cancelled) setResult({ memberId, year, attempt: retry, data: null, error: errorMessage(cause) });
     });
     return () => { cancelled = true; };
-  }, [year, retry]);
+  }, [memberId, year, retry]);
   const overview = current?.data;
   const months = (overview?.months ?? []).map(item => ({ ...item, status: paymentStatus(year, item.month, item.paid, now, item.payment) }));
   const recent = (overview?.months ?? []).flatMap(({ payment }) => payment ? [payment] : [])
@@ -48,7 +49,7 @@ export function MemberPayments() {
   const visiblePayments = recent.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   return <section className="space-y-4 text-[#07286d]" aria-labelledby="member-deposits-title">
-    <div className="flex flex-wrap items-center justify-between gap-3"><h1 id="member-deposits-title" className="text-xl font-extrabold">আমার জমা</h1><DepositYearPicker value={year} onChange={value => { setYear(value); setPage(1); }} /></div>
+    <div className="flex flex-wrap items-center justify-between gap-3"><h2 id="member-deposits-title" className="text-xl font-extrabold">{memberId ? `${memberName ?? "সদস্য"} — জমা` : "আমার জমা"}</h2><DepositYearPicker value={year} onChange={value => { setYear(value); setPage(1); }} /></div>
     {!current ? <p role="status" className={`${panel} py-10 text-center text-sm text-slate-500`}>জমার তথ্য লোড হচ্ছে…</p> : current.error ? <div role="alert" className={`${panel} text-sm text-rose-700`}><p>{current.error}</p><button type="button" onClick={() => setRetry(value => value + 1)} className="mt-2 min-h-11 font-semibold underline">আবার চেষ্টা করুন</button></div> : overview && <>
       <div className="rounded-3xl bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-800 p-5 text-white shadow-lg shadow-emerald-200/60">
         <div className="flex items-center gap-2 text-xs text-emerald-100"><Wallet aria-hidden="true" className="h-4 w-4" />{formatNumber(year)} সালের মোট জমা</div>

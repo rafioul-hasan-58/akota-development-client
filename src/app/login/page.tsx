@@ -1,4 +1,6 @@
 "use client";
+import { BackButton } from "@/components/BackButton";
+
 
 import React, { useState } from "react";
 import Image from "next/image";
@@ -6,7 +8,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import {
-  ArrowLeft,
+
   ArrowRight,
   Eye,
   EyeOff,
@@ -41,13 +43,7 @@ export default function LoginPage() {
     <div className="flex min-h-screen flex-col">
       {/* Minimal top return bar */}
       <header className="mx-auto flex h-16 w-full max-w-md items-center justify-between px-4">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-[13px] font-semibold text-[#0a3b9e] ring-1 ring-sky-100 transition-colors hover:bg-sky-50"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          <span>হোম</span>
-        </Link>
+        <BackButton href="/" />
         {user && (
           <Link
             href={dashboardPath()}

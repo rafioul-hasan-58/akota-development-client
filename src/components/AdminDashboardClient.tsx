@@ -1,8 +1,9 @@
 "use client";
+import { BackButton } from "@/components/BackButton";
 
 import { displayStatus, formatNumber } from "@/lib/locale";
 import { useRouter } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+
 
 import { AddPayment } from "./AddPayment";
 import { CashierPayments } from "./CashierPayments";
@@ -37,7 +38,7 @@ export function AdminDashboardClient({ tab, setTab, depositForm = false }: { tab
 
         {tab === "members" && <UserManagement />}
 
-        {tab === "deposits" && (depositForm ? <div className="mx-auto max-w-lg space-y-4"><button type="button" onClick={() => { if (window.history.length > 1) router.back(); else router.replace("/admin/deposits"); }} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-sky-100 bg-white px-3 text-sm font-semibold text-sky-700 transition hover:bg-sky-50 focus-visible:outline-2 focus-visible:outline-sky-500"><ArrowLeft aria-hidden="true" className="h-4 w-4" />ফিরে যান</button><AddPayment /></div> : <CashierPayments />)}
+        {tab === "deposits" && (depositForm ? <div className="mx-auto max-w-lg space-y-4"><BackButton onClick={() => { if (window.history.length > 1) router.back(); else router.replace("/admin/deposits"); }} /><AddPayment /></div> : <CashierPayments />)}
 
         {tab === "loans" && <section className={panel}><h2 className="text-lg font-bold text-[#07286d]">লোন ম্যানেজমেন্ট</h2><p className="mt-2 text-sm text-slate-500">লোন ম্যানেজমেন্ট এখনো চালু হয়নি।</p></section>}
 

@@ -1,4 +1,6 @@
 "use client";
+import { BackButton } from "@/components/BackButton";
+
 
 import { displayDate, displayStatus, formatNumber } from "@/lib/locale";
 
@@ -131,19 +133,14 @@ export function DashboardClient({ initialTab = "overview", initialAdminTab = nul
           >
             লগইন করুন
           </Link>
-          <Link
-            href="/"
-            className="inline-flex h-11 items-center justify-center rounded-2xl border border-sky-200 bg-white text-[14px] font-semibold text-[#0a3b9e]"
-          >
-            হোমে ফিরুন
-          </Link>
+          <BackButton href="/" />
         </div>
       </div>
     );
   }
 
   if (depositRoute && !isAdmin) {
-    return <main className="mx-auto max-w-lg space-y-4 px-4 py-8"><p role="alert">শুধু অ্যাডমিন মাসিক জমা পরিচালনা করতে পারবেন।</p><Link href="/dashboard" className="inline-flex min-h-11 items-center font-semibold text-sky-700">ড্যাশবোর্ডে ফিরুন</Link></main>;
+    return <main className="mx-auto max-w-lg space-y-4 px-4 py-8"><p role="alert">শুধু অ্যাডমিন মাসিক জমা পরিচালনা করতে পারবেন।</p><BackButton href="/dashboard" /></main>;
   }
 
   const shares = user.shares == null ? "দেওয়া হয়নি" : formatNumber(user.shares);

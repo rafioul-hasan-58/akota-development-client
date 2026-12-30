@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { BackButton } from "@/components/BackButton";
+
 
 export default function NotFound() {
   return (
@@ -6,7 +7,7 @@ export default function NotFound() {
       <p className="text-5xl font-bold text-sky-600">৪০৪</p>
       <h1 className="mt-5 text-2xl font-bold text-[#07286d]">পাতাটি পাওয়া যায়নি</h1>
       <p className="mt-3 text-slate-500">লিংকটি সঠিক কিনা যাচাই করুন অথবা হোমে ফিরে যান।</p>
-      <Link href="/" className="mt-6 rounded-xl bg-sky-700 px-6 py-3 font-semibold text-white">হোমে ফিরুন</Link>
+      <BackButton href="/" className="mt-6" />
     </main>
   );
 }

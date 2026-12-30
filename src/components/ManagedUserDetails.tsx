@@ -1,10 +1,13 @@
 "use client";
+import { BackButton } from "@/components/BackButton";
 
-import Link from "next/link";
+
+
 import { useParams, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useAuth } from "./AuthProvider";
 import { UserActions, UserAvatar } from "./UserActions";
+import { MemberPayments } from "./MemberPayments";
 import { errorMessage } from "@/lib/api";
 import { PROFILE_TEXT_FIELDS, profilePatch } from "@/lib/profile";
 import { formatNumber } from "@/lib/locale";
@@ -17,6 +20,7 @@ export function ManagedUserDetails() {
   const params = useSearchParams();
   const [user, setUser] = useState<ManagedUser | null>(null);
   const [editing, setEditing] = useState(params.get("edit") === "1");
+  const [activeTab, setActiveTab] = useState<"details" | "deposits">("details");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [retry, setRetry] = useState(0);
@@ -34,14 +38,24 @@ export function ManagedUserDetails() {
   if (!allowed) return <p role="alert">শুধু অ্যাডমিনদের জন্য।</p>;
   const canEdit = user && (user.role !== "SUPER_ADMIN" || user.id === actor?.id);
   return <main className="mx-auto w-full max-w-3xl space-y-5 px-4 py-6 text-[#07286d]">
-    <Link href="/admin/users" className="inline-flex min-h-11 items-center text-sm font-semibold text-sky-700">← ইউজার ম্যানেজমেন্ট</Link>
+    <BackButton href="/admin/users" />
     {notice && <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p>}
-    {loading ? <p role="status">প্রোফাইল লোড হচ্ছে…</p> : error ? <div role="alert" className="rounded-xl bg-rose-50 p-4">{error}<button type="button" className="ml-2 min-h-11 underline" onClick={() => setRetry(value => value + 1)}>আবার চেষ্টা করুন</button></div> : user && <>
+    {loading || (!error && user && user.id !== id) ? <p role="status">প্রোফাইল লোড হচ্ছে…</p> : error ? <div role="alert" className="rounded-xl bg-rose-50 p-4">{error}<button type="button" className="ml-2 min-h-11 underline" onClick={() => setRetry(value => value + 1)}>আবার চেষ্টা করুন</button></div> : user && <>
       <section className="relative rounded-3xl border border-sky-100 bg-white p-6 text-center shadow-sm">
-        <div className="absolute right-2 top-2"><UserActions target={user} onUpdate={() => setEditing(true)} onChanged={(updated, refreshed) => { setUser(updated); setEditing(false); setNotice(refreshed ? "ইউজার রিফ্রেশ হয়েছে। নতুন তথ্য দেখে আবার অ্যাকশন নির্বাচন করুন।" : updated.status === "ACTIVE" ? "অ্যাক্সেস চালু হয়েছে। " : "অ্যাক্সেস টার্মিনেট হয়েছে। ইউজার আর লগইন করতে পারবেন না।"); }} /></div>
+        <div className="absolute right-2 top-2"><UserActions target={user} onUpdate={() => { setActiveTab("details"); setEditing(true); }} onChanged={(updated, refreshed) => { setUser(updated); setEditing(false); setNotice(refreshed ? "ইউজার রিফ্রেশ হয়েছে। নতুন তথ্য দেখে আবার অ্যাকশন নির্বাচন করুন।" : updated.status === "ACTIVE" ? "অ্যাক্সেস চালু হয়েছে। " : "অ্যাক্সেস টার্মিনেট হয়েছে। ইউজার আর লগইন করতে পারবেন না।"); }} /></div>
         <UserAvatar large /><h1 className="mt-4 break-words text-xl font-extrabold">{user.name}</h1><p className="mt-1 break-all text-sm text-slate-500">{user.email}</p>
-        {canEdit && !editing && <button type="button" onClick={() => setEditing(true)} className="mt-4 min-h-11 rounded-xl bg-sky-700 px-5 text-sm font-semibold text-white">প্রোফাইল আপডেট</button>}
+        {canEdit && !editing && <button type="button" onClick={() => { setActiveTab("details"); setEditing(true); }} className="mt-4 min-h-11 rounded-xl bg-sky-700 px-5 text-sm font-semibold text-white">প্রোফাইল আপডেট</button>}
       </section>
+      <div role="tablist" aria-label="সদস্যের তথ্য" className="grid grid-cols-2 gap-2 rounded-2xl bg-sky-50 p-2">
+        {(["details", "deposits"] as const).map(tab => <button key={tab} type="button" role="tab" id={`user-${tab}-tab`} aria-controls={`user-${tab}-panel`} aria-selected={activeTab === tab} tabIndex={activeTab === tab ? 0 : -1} onClick={() => setActiveTab(tab)} onKeyDown={event => {
+          if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+          event.preventDefault();
+          const next = event.key === "Home" ? "details" : event.key === "End" ? "deposits" : tab === "details" ? "deposits" : "details";
+          setActiveTab(next);
+          document.getElementById(`user-${next}-tab`)?.focus();
+        }} className={`min-h-11 rounded-xl px-4 text-sm font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 ${activeTab === tab ? "bg-sky-700 text-white shadow-sm" : "text-sky-700 hover:bg-sky-100"}`}>{tab === "details" ? "বিস্তারিত তথ্য" : "জমার তথ্য"}</button>)}
+      </div>
+      <div role="tabpanel" id="user-details-panel" aria-labelledby="user-details-tab" hidden={activeTab !== "details"} className="space-y-5">
       {editing && canEdit ? <UserEditForm key={user.id} user={user} onCancel={() => setEditing(false)} onSaved={updated => { setUser(updated); setEditing(false); setNotice("ইউজারের তথ্য আপডেট হয়েছে।"); }} /> : <>
         {[...new Set(PROFILE_TEXT_FIELDS.map(field => field.section))].map(section => <section key={section} className="rounded-3xl border border-sky-100 bg-white p-5 shadow-sm"><h2 className="font-bold">{section}</h2><dl className="mt-4 grid gap-4 sm:grid-cols-2">{PROFILE_TEXT_FIELDS.filter(field => field.section === section).map(field => <Detail key={field.name} label={field.label} value={user[field.name] || "দেওয়া হয়নি"} />)}</dl></section>)}
         <section className="rounded-3xl border border-sky-100 bg-white p-5 shadow-sm"><h2 className="font-bold">অ্যাকাউন্ট ডিটেইলস</h2><dl className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -50,6 +64,10 @@ export function ManagedUserDetails() {
           <Detail label="রেজিস্ট্রেশন" value={userDate(user.createdAt)} />
         </dl></section>
       </>}
+      </div>
+      <div role="tabpanel" id="user-deposits-panel" aria-labelledby="user-deposits-tab" hidden={activeTab !== "deposits"}>
+        {activeTab === "deposits" && <MemberPayments key={`${actor.id}:${user.id}`} memberId={user.id} memberName={user.name} />}
+      </div>
     </>}
   </main>;
 }

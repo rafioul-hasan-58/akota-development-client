@@ -1,7 +1,9 @@
-﻿"use client";
+"use client";
+import { BackButton } from "@/components/BackButton";
+
 
 import { useEffect, useState, type FormEvent } from "react";
-import Link from "next/link";
+
 import { useRouter } from "next/navigation";
 import { ApiError, authApi, errorMessage, validatePassword } from "@/lib/api";
 import { latinDigits } from "@/lib/profile";
@@ -79,7 +81,7 @@ export default function ForgotPasswordPage() {
   const titles = { email: "পাসওয়ার্ড ভুলে গেছেন?", otp: "কোড যাচাই করুন", password: "নতুন করে শুরু করুন" };
   const inputClass = "mt-2 h-12 w-full rounded-xl border border-sky-200 bg-slate-50/60 px-4 text-sm text-[#07286d] outline-none transition focus:border-sky-400 focus:bg-white focus:ring-4 focus:ring-sky-100";
   return <MotionConfig reducedMotion="user"><main className="relative mx-auto flex min-h-screen w-full max-w-sm flex-col justify-center px-5 py-6">
-    <Link href="/login" className="mb-6 inline-flex min-h-11 items-center gap-2 self-start rounded-full px-3 text-sm font-semibold text-sky-700 transition hover:bg-white">লগইনে ফিরুন</Link>
+    <BackButton href="/login" className="mb-6" />
     <section className="overflow-hidden rounded-[28px] border border-sky-100 bg-white shadow-[0_24px_60px_-24px_rgba(7,40,109,0.25)]">
       <div className="h-1.5 bg-gradient-to-r from-sky-300 via-sky-500 to-blue-700" />
       <div className="p-5 sm:p-7">

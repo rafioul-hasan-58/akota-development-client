@@ -1,11 +1,13 @@
 "use client";
+import { BackButton } from "@/components/BackButton";
+
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { authApi, errorMessage, validatePassword } from "@/lib/api";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Eye, EyeOff, UserPlus } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, UserPlus } from "lucide-react";
 
 const inputClass = "h-12 w-full rounded-2xl border border-sky-200 bg-sky-50/40 px-4 text-sm text-[#07286d] placeholder:text-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-sky-100";
 
@@ -37,7 +39,7 @@ export function RegistrationForm() {
   return (
     <div className="flex min-h-screen flex-col">
       <header className="mx-auto flex h-16 w-full max-w-md items-center justify-between px-5">
-        <Link href="/" className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-2 text-sm font-semibold text-sky-700 ring-1 ring-sky-100"><ArrowLeft className="h-4 w-4" /> হোম</Link>
+        <BackButton href="/" />
         <Link href="/login" className="text-sm font-semibold text-sky-700 hover:underline">লগইন</Link>
       </header>
       <main className="mx-auto w-full max-w-md flex-1 px-5 pt-4 pb-12">
