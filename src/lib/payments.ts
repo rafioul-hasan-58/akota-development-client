@@ -13,7 +13,13 @@ export type PaymentOverview = {
 // The admin Add Payment screen can select the shares snapshotted on this payment.
 export type PaymentInput = { userId: string; year: number; months: number[]; method: PaymentMethod; paidOn: string; fine?: number };
 export type PaymentPreview = { items: Omit<Payment, 'id' | 'receivedBy'>[]; total: number; sharePrice: number };
+export type RecentPayment = Payment & {
+  createdAt: string;
+  user: { id: string; name: string; membershipNumber: string | null };
+};
+export type RecentPaymentsPage = { items: RecentPayment[]; total: number; page: number; limit: number; totalPages: number };
 export const paymentsApi = {
+  recent: (year: number, page = 1) => api<RecentPaymentsPage>(`/payments/recent?year=${year}&page=${page}&limit=20`),
   own: (year: number) => api<PaymentOverview>(`/payments/me?year=${year}`),
   member: (userId: string, year: number) => api<PaymentOverview>(`/payments/members/${encodeURIComponent(userId)}?year=${year}`),
   preview: (body: PaymentInput) => api<PaymentPreview>('/payments/preview', 'POST', body),

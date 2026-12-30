@@ -6,6 +6,29 @@ import { createRequire } from "node:module";
 import { isAllowedRequestOrigin } from "../src/lib/request-origin.ts";
 
 const requireDependency = createRequire(import.meta.url);
+
+test("recent deposits proxy forwards pagination and requires authentication", async t => {
+  const next = requireDependency("next/server");
+  const route = load("src/app/api/backend/[...path]/route.ts", { "next/server": next, "@/lib/request-origin": { isAllowedRequestOrigin } });
+  const originalBase = process.env.API_BASE_URL;
+  process.env.API_BASE_URL = "https://backend.example.test/api/v1";
+  t.after(() => { if (originalBase === undefined) delete process.env.API_BASE_URL; else process.env.API_BASE_URL = originalBase; });
+  const payload = { success: true, statusCode: 200, data: { items: [], total: 0, page: 2, limit: 20, totalPages: 0 } };
+  const fetchMock = t.mock.method(globalThis, "fetch", async () => Response.json(payload));
+  const url = "https://client.example.test/api/backend/payments/recent?year=2027&page=2&limit=20&ignored=true";
+  const context = { params: Promise.resolve({ path: ["payments", "recent"] }) };
+  const denied = await route.GET(new next.NextRequest(url), context);
+  assert.equal(denied.status, 401);
+  assert.equal(fetchMock.mock.callCount(), 0);
+  const response = await route.GET(new next.NextRequest(url, { headers: { cookie: "akota_access_token=test-token" } }), context);
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), payload);
+  const [upstream, options] = fetchMock.mock.calls[0].arguments;
+  assert.equal(String(upstream), "https://backend.example.test/api/v1/payments/recent?year=2027&page=2&limit=20");
+  assert.equal(options.headers.Authorization, "Bearer test-token");
+  assert.equal(options.cache, "no-store");
+});
+
 function load(path, dependencies) {
   const code = ts.transpileModule(fs.readFileSync(path, "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
   const compiled = { exports: {} };

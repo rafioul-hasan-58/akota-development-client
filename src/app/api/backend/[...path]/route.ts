@@ -20,7 +20,7 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
   const paymentsRoute = path[0] === "payments" && (
     (path.length === 1 && request.method === "POST") ||
     (path.length === 2 && path[1] === "preview" && request.method === "POST") ||
-    (path.length === 2 && path[1] === "me" && request.method === "GET") ||
+    (path.length === 2 && ["me", "recent"].includes(path[1]) && request.method === "GET") ||
     (path.length === 3 && path[1] === "members" && /^[a-f\d]{24}$/i.test(path[2]) && request.method === "GET") ||
     (path.length === 2 && /^[a-f\d]{24}$/i.test(path[1]) && request.method === "DELETE")
   );
@@ -47,8 +47,10 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
   try {
     const url = new URL(`${base}/${path.join("/")}`);
     if (paymentsRoute && request.method === "GET") {
-      const year = request.nextUrl.searchParams.get("year");
-      if (year !== null) url.searchParams.set("year", year);
+      for (const key of action === "recent" ? ["year", "page", "limit"] : ["year"]) {
+        const value = request.nextUrl.searchParams.get(key);
+        if (value !== null) url.searchParams.set(key, value);
+      }
     }
     if (usersRoute && path.length === 1) {
       for (const key of ["search", "role", "status", "page", "limit"]) {

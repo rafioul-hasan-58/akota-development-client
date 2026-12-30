@@ -5,6 +5,7 @@ All paths below use `/api/v1` and the existing `{ success, statusCode, message, 
 | Method | Path | Access |
 | --- | --- | --- |
 | GET | `/payments/me?year=2026` | Current member |
+| GET | `/payments/recent?year=2027&page=1&limit=20` | ADMIN or SUPER_ADMIN |
 | GET | `/payments/members/:userId?year=2026` | Same member, ADMIN or SUPER_ADMIN |
 | POST | `/payments/preview` | ADMIN or SUPER_ADMIN |
 | POST | `/payments` | ADMIN or SUPER_ADMIN |
