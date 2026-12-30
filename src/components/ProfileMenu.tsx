@@ -9,8 +9,8 @@ import { errorMessage } from "@/lib/api";
 
 const ROLE_LABELS = { USER: "সদস্য", ADMIN: "অ্যাডমিন", SUPER_ADMIN: "সুপার অ্যাডমিন" };
 const MEMBER_LINKS = [
-  { href: "/dashboard?tab=profile", label: "প্রোফাইল", icon: UserRound },
-  { href: "/dashboard?tab=overview", label: "ওভারভিউ", icon: LayoutGrid },
+  { href: "/dashboard/profile", label: "প্রোফাইল", icon: UserRound },
+  { href: "/dashboard/overview", label: "ওভারভিউ", icon: LayoutGrid },
 ];
 const ADMIN_LINKS = [
   { href: "/dashboard?admin=members", label: "ইউজার ম্যানেজমেন্ট", icon: Users },

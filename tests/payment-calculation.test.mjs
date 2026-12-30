@@ -11,7 +11,16 @@ test('deposit status distinguishes unpaid and overdue while keeping settled mont
   assert.equal(compiled.exports.paymentStatus(2027, 1, false, deadline), 'unpaid');
   assert.equal(compiled.exports.paymentStatus(2027, 1, false, deadline + 1), 'late');
   assert.equal(compiled.exports.paymentStatus(2027, 1, true, deadline + 1), 'paid');
-  assert.equal(compiled.exports.paymentStatus(2027, 2, false, deadline + 1), 'unpaid');
+  assert.equal(compiled.exports.paymentStatus(2027, 2, false, deadline + 1), 'upcoming');
+});
+test('future installments become unpaid at the start of their month in Dhaka', () => {
+  const status = compiled.exports.paymentStatus;
+  const monthStart = Date.parse('2027-02-01T00:00:00+06:00');
+  assert.equal(status(2027, 2, false, monthStart - 1), 'upcoming');
+  assert.equal(status(2027, 2, false, monthStart), 'unpaid');
+  assert.equal(status(2028, 1, false, monthStart), 'upcoming');
+  assert.equal(status(2027, 1, false, Date.parse('2026-12-31T23:59:59+06:00')), 'upcoming');
+  assert.equal(status(2027, 2, true, monthStart - 1, { fine: 0, paidOn: '2027-01-15T12:00:00+06:00' }), 'paid');
 });
 test('settled late payments remain distinct, including waived fines', () => {
   const deadline = monthlyDeadline(2027, 1).getTime();

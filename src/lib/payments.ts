@@ -20,7 +20,7 @@ export type RecentPayment = Payment & {
 };
 export type RecentPaymentsPage = { items: RecentPayment[]; total: number; page: number; limit: number; totalPages: number };
 export const paymentsApi = {
-  recent: (year?: number, page = 1) => api<RecentPaymentsPage>(`/payments/recent?page=${page}&limit=20${year === undefined ? '' : `&year=${year}`}`),
+  recent: (year?: number, page = 1, limit = 20) => api<RecentPaymentsPage>(`/payments/recent?page=${page}&limit=${limit}${year === undefined ? '' : `&year=${year}`}`),
   own: (year: number) => api<PaymentOverview>(`/payments/me?year=${year}`),
   member: (userId: string, year: number) => api<PaymentOverview>(`/payments/members/${encodeURIComponent(userId)}?year=${year}`),
   preview: (body: PaymentInput) => api<PaymentPreview>('/payments/preview', 'POST', body),

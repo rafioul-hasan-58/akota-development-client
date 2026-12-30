@@ -9,7 +9,6 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   BadgeCheck,
-  CalendarClock,
   CheckCircle2,
   Clock3,
   Home,
@@ -24,12 +23,13 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { MemberPayments } from "@/components/MemberPayments";
-import { MONTHS, paymentsApi, type PaymentOverview, type RecentPaymentsPage } from "@/lib/payments";
+import { paymentsApi, type PaymentOverview, type RecentPaymentsPage } from "@/lib/payments";
 import { errorMessage } from "@/lib/api";
 import { AdminMenu, ADMIN_LINKS } from "@/components/AdminMenu";
 import { AdminDashboardClient, type AdminTab } from "@/components/AdminDashboardClient";
 import { ProfileEditor } from "@/components/ProfileEditor";
 import {
+  MONTHLY_GROWTH_BARS,
   PORTFOLIO_INVESTMENTS,
   formatBDT,
 } from "@/lib/mock-data";
@@ -50,7 +50,7 @@ const TABS: {
 export function DashboardClient({ initialTab = "overview", initialAdminTab = null, depositForm = false }: { initialTab?: TabId; initialAdminTab?: AdminTab | null; depositForm?: boolean }) {
   const router = useRouter();
   const { user, isHydrated, logout } = useAuth();
-  const [activeTab, setActiveTab] = useState<TabId>(initialTab);
+  const activeTab = initialTab;
   const [adminTab, updateAdminTab] = useState<AdminTab | null>(initialAdminTab);
   const depositRoute = initialAdminTab === "deposits";
   const setAdminTab = (tab: AdminTab) => {
@@ -100,8 +100,8 @@ export function DashboardClient({ initialTab = "overview", initialAdminTab = nul
     return () => { cancelled = true; };
   }, [paymentUserId, isAdmin, showOverview, year, recentKey]);
   const selectTab = (tab: TabId) => {
-    if (depositRoute) { router.push(`/dashboard?tab=${tab}`); return; }
-    updateAdminTab(null); setActiveTab(tab);
+    updateAdminTab(null);
+    router.push(`/dashboard/${tab}`);
   };
 
   if (!isHydrated) {
@@ -146,9 +146,6 @@ export function DashboardClient({ initialTab = "overview", initialAdminTab = nul
     return <main className="mx-auto max-w-lg space-y-4 px-4 py-8"><p role="alert">শুধু অ্যাডমিন মাসিক জমা পরিচালনা করতে পারবেন।</p><Link href="/dashboard" className="inline-flex min-h-11 items-center font-semibold text-sky-700">ড্যাশবোর্ডে ফিরুন</Link></main>;
   }
 
-  const totalEquity = overview?.totalAmount ?? null;
-  const monthlyInstallment = overview?.monthlyAmount ?? null;
-  const currentMonth = overview?.months.find(item => item.month === month);
   const shares = user.shares == null ? "দেওয়া হয়নি" : formatNumber(user.shares);
 
   const handleLogout = async () => {
@@ -219,7 +216,7 @@ export function DashboardClient({ initialTab = "overview", initialAdminTab = nul
                 <button type="button" onClick={() => setRetry(value => value + 1)} className="mt-2 min-h-11 font-semibold underline">আবার চেষ্টা করুন</button>
               </div>}
               {overview && overview.paidMonths === 0 && <p role="status" className="text-sm text-slate-500">এ বছরে কোনো জমা নেই।</p>}
-              {/* Total Equity Hero Card */}
+              {/* Total Fund Hero Card */}
               <div className="relative overflow-hidden rounded-[26px] bg-gradient-to-br from-sky-500 via-[#0284c7] to-[#0a3b9e] p-5 text-white shadow-[0_20px_40px_-15px_rgba(14,165,233,0.55)]">
                 <div
                   aria-hidden="true"
@@ -231,10 +228,10 @@ export function DashboardClient({ initialTab = "overview", initialAdminTab = nul
                       স্বাগতম, {user.name}
                     </p>
                     <h1 className="mt-1 text-[30px] font-extrabold tracking-tight">
-                      {formatBDT(totalEquity)}
+                      {!current ? "লোড হচ্ছে…" : paymentError ? "তথ্য পাওয়া যায়নি" : formatBDT(overview?.totalFund ?? null)}
                     </h1>
                     <p className="mt-0.5 text-[12px] text-sky-100/90">
-                      এ বছরের পরিশোধ ({shares} শেয়ার)
+                      মোট তহবিল
                     </p>
                   </div>
                   <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-semibold backdrop-blur-sm">
@@ -243,28 +240,19 @@ export function DashboardClient({ initialTab = "overview", initialAdminTab = nul
                   </span>
                 </div>
 
-                <div className="relative mt-5 flex items-center justify-between rounded-2xl bg-white/15 px-3.5 py-2.5 backdrop-blur-sm">
-                  <div className="flex items-center gap-2 text-[12.5px]">
-                    {currentMonth?.paid ? <CheckCircle2 className="h-4 w-4 text-emerald-300" /> : <Clock3 className="h-4 w-4 text-sky-100" />}
-                    <span>{MONTHS[month - 1]}: {currentMonth ? currentMonth.paid ? "জমা পরিশোধিত" : "জমা অপরিশোধিত" : "তথ্য নেই"}</span>
-                  </div>
-                  <span className="text-[11.5px] font-semibold text-sky-100">
-                    পরবর্তী: দেওয়া হয়নি
-                  </span>
-                </div>
               </div>
 
               {/* Quick Stats Grid */}
               <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-2xl border border-sky-100 bg-white p-4 shadow-sm shadow-sky-100/60">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-100 text-sky-600">
+                <div className="rounded-2xl border border-rose-100 bg-rose-50/40 p-4 shadow-sm shadow-rose-100/60">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-100 text-rose-600">
                     <Wallet className="h-4.5 w-4.5" />
                   </div>
-                  <p className="mt-3 text-[11.5px] font-medium text-slate-500">
-                    মোট জমা
+                  <p className="mt-3 text-[11.5px] font-medium text-rose-700">
+                    ঋণ
                   </p>
-                  <p className="mt-0.5 text-[18px] font-extrabold text-[#07286d]">
-                    {formatBDT(overview?.totalDeposits ?? null)}
+                  <p className="mt-0.5 text-[18px] font-extrabold text-rose-600">
+                    তথ্য পাওয়া যায়নি
                   </p>
                 </div>
 
@@ -281,23 +269,22 @@ export function DashboardClient({ initialTab = "overview", initialAdminTab = nul
                 </div>
 
                 <div className="rounded-2xl border border-sky-100 bg-white p-4 shadow-sm shadow-sky-100/60">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-50 text-[#0a4db8]">
-                    <CalendarClock className="h-4.5 w-4.5" />
-                  </div>
-                  <p className="mt-3 text-[11.5px] font-medium text-slate-500">
-                    মাসিক জমা
-                  </p>
-                  <p className="mt-0.5 text-[18px] font-extrabold text-[#07286d]">
-                    {formatBDT(monthlyInstallment)}
-                  </p>
-                </div>
-
-                <div className="rounded-2xl border border-sky-100 bg-white p-4 shadow-sm shadow-sky-100/60">
                   <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
                     <PieChart className="h-4.5 w-4.5" />
                   </div>
                   <p className="mt-3 text-[11.5px] font-medium text-slate-500">
-                    বর্তমান তহবিল
+                    মোট বিনিয়োগ
+                  </p>
+                  <p className="mt-0.5 text-[18px] font-extrabold text-[#07286d]">
+                    তথ্য পাওয়া যায়নি
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-sky-100 bg-white p-4 shadow-sm shadow-sky-100/60">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-100 text-sky-600">
+                    <Wallet className="h-4.5 w-4.5" />
+                  </div>
+                  <p className="mt-3 text-[11.5px] font-medium text-slate-500">
+                    মোট তহবিল
                   </p>
                   <p className="mt-0.5 text-[18px] font-extrabold text-[#07286d]">
                     {!current ? "লোড হচ্ছে…" : paymentError ? "তথ্য পাওয়া যায়নি" : formatBDT(overview?.totalFund ?? null)}
@@ -305,10 +292,24 @@ export function DashboardClient({ initialTab = "overview", initialAdminTab = nul
                 </div>
               </div>
 
-              {/* Monthly fund history is not available from the backend yet. */}
+              {/* Sample chart until monthly fund history is available. */}
               <div className="rounded-[24px] border border-sky-100 bg-white p-4 shadow-sm shadow-sky-100/60">
-                <h2 className="text-[15px] font-bold text-[#07286d]">তহবিল বৃদ্ধির ধারা</h2>
-                <p className="mt-3 text-sm text-slate-500">তহবিলের তথ্য এখনো পাওয়া যায়নি।</p>
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-[15px] font-bold text-[#07286d]">তহবিল বৃদ্ধির ধারা</h2>
+                  <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-semibold text-amber-700">নমুনা তথ্য</span>
+                </div>
+                <p className="mt-1 text-[11.5px] text-slate-500">৬ মাসের তহবিলের নমুনা চিত্র</p>
+                <div className="mt-5 flex items-end gap-2" role="img" aria-label={`নমুনা তহবিল বৃদ্ধির চিত্র: ${MONTHLY_GROWTH_BARS.map(bar => `${bar.label} ${bar.pool}`).join(", ")}`}>
+                  {MONTHLY_GROWTH_BARS.map((bar, index) => (
+                    <div key={bar.label} className="min-w-0 flex-1 text-center" title={`${bar.label}: ${bar.pool}`}>
+                      <div className="flex h-28 items-end overflow-hidden rounded-t-xl bg-sky-50">
+                        <div className={`w-full rounded-t-xl ${index === MONTHLY_GROWTH_BARS.length - 1 ? "bg-gradient-to-t from-[#0a3b9e] to-sky-400" : "bg-gradient-to-t from-sky-500 to-sky-300"}`} style={{ height: `${bar.value}%` }} />
+                      </div>
+                      <p className="mt-2 text-[9px] font-semibold text-slate-500 sm:text-[10px]">{bar.label}</p>
+                      <p className="mt-1 text-[8px] text-sky-700 sm:text-[9px]">{bar.pool}</p>
+                    </div>
+                  ))}
+                </div>
               </div>
               {/* Recent Deposits Preview */}
               <div className="rounded-[24px] border border-sky-100 bg-white p-4 shadow-sm shadow-sky-100/60">
@@ -318,7 +319,7 @@ export function DashboardClient({ initialTab = "overview", initialAdminTab = nul
                   </h2>
                   <button
                     type="button"
-                    onClick={() => isAdmin ? router.push("/admin/deposits") : selectTab("deposits")}
+                    onClick={() => selectTab("deposits")}
                     className="text-[12px] font-semibold text-sky-600"
                   >
                     সব দেখুন →
@@ -504,10 +505,10 @@ export function DashboardClient({ initialTab = "overview", initialAdminTab = nul
             const Icon = tab.icon;
             const isActive = (!isAdmin || adminTab === null) && activeTab === tab.id;
             return (
-              <button
+              <Link
                 key={tab.id}
-                type="button"
-                onClick={() => selectTab(tab.id)}
+                href={`/dashboard/${tab.id}`}
+                onClick={() => updateAdminTab(null)}
                 aria-current={isActive ? "page" : undefined}
                 className={`relative flex flex-col items-center gap-1 rounded-2xl py-1.5 transition-colors ${
                   isActive ? "text-sky-600" : "text-slate-400 hover:text-slate-600"
@@ -522,7 +523,7 @@ export function DashboardClient({ initialTab = "overview", initialAdminTab = nul
                 )}
                 <Icon className="h-5 w-5" strokeWidth={isActive ? 2.4 : 1.9} />
                 <span className="text-[10.5px] font-semibold">{tab.label}</span>
-              </button>
+              </Link>
             );
           })}
         </div>
