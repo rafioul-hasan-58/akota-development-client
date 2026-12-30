@@ -34,7 +34,7 @@ function PaymentForm() {
   const [userId, setUserId] = useState("");
   const [search, setSearch] = useState("");
   const initialYear = Number(dhakaNow().slice(0, 4));
-  const [year, setYear] = useState(Math.min(2028, Math.max(2025, initialYear)));
+  const [year, setYear] = useState(Math.min(2029, Math.max(2027, initialYear)));
   const [customFine, setCustomFine] = useState(false);
   const [months, setMonths] = useState<number[]>([]);
   const [method, setMethod] = useState<PaymentMethod>("CASH");
@@ -145,7 +145,7 @@ function PaymentForm() {
       </div>
 
       <div className={`${panel} space-y-5`}>
-        <fieldset><legend className="mb-3 text-sm font-bold">বছর</legend><div className="grid grid-cols-4 gap-2">{[2025, 2026, 2027, 2028].map(value => <button type="button" key={value} aria-label={String(value)} aria-pressed={year === value} onClick={() => { setYear(value); setMonths([]); setGridError(""); invalidate(); }} className={`min-h-11 rounded-xl border text-sm font-bold transition ${value === year ? "border-sky-700 bg-sky-700 text-white shadow-sm shadow-sky-200" : "border-sky-100 bg-sky-50/50 hover:border-sky-300"}`}>{String(value).slice(-2)}</button>)}</div></fieldset>
+        <fieldset><legend className="mb-3 text-sm font-bold">বছর</legend><div className="grid grid-cols-3 gap-2">{[2027, 2028, 2029].map(value => <button type="button" key={value} aria-label={String(value)} aria-pressed={year === value} onClick={() => { setYear(value); setMonths([]); setGridError(""); invalidate(); }} className={`min-h-11 rounded-xl border text-sm font-bold transition ${value === year ? "border-sky-700 bg-sky-700 text-white shadow-sm shadow-sky-200" : "border-sky-100 bg-sky-50/50 hover:border-sky-300"}`}>{String(value).slice(-2)}</button>)}</div></fieldset>
         <div><h2 className="mb-3 text-sm font-bold">মাস</h2>
           {gridError ? <p role="alert" className="mb-3 text-sm text-rose-700">{gridError} <button type="button" className="min-h-11 underline" onClick={refreshGrid}>আবার চেষ্টা করুন</button></p> : userId && !current ? <p role="status" className="mb-3 text-sm text-slate-500">মাসের তথ্য লোড হচ্ছে…</p> : null}
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">{MONTHS.map((name, index) => {

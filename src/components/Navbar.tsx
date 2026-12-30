@@ -2,9 +2,9 @@
 
 import { BrandBadge } from "@/components/BrandBadge";
 import Link from "next/link";
-import { ArrowRight, LogIn } from "lucide-react";
+import { LogIn } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
-import { dashboardPath } from "@/lib/mock-data";
+import { ProfileMenu } from "./ProfileMenu";
 
 interface NavbarProps {
   compact?: boolean;
@@ -28,19 +28,13 @@ export function Navbar({ compact = false }: NavbarProps) {
           <BrandBadge wordmark />
         </Link>
 
-        {/* Minimal nav action: Login or Go to Dashboard */}
+        {/* Account navigation */}
         <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
           {isHydrated && !user && <Link href="/register" className="text-[13px] font-semibold text-sky-700 hover:underline">নিবন্ধন</Link>}
           {!isHydrated ? (
             <div className="h-9 w-20 rounded-full bg-sky-100/70 animate-pulse" />
           ) : user ? (
-            <Link
-              href={dashboardPath()}
-              className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-sky-500 to-[#0a4db8] px-4 py-2 text-[13px] font-semibold text-white shadow-md shadow-sky-300/50 transition-all duration-200 hover:brightness-105 active:scale-95"
-            >
-              <span>ড্যাশবোর্ডে যান</span>
-              <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.4} />
-            </Link>
+            <ProfileMenu key={user.id} user={user} />
           ) : (
             <Link
               href="/login"
