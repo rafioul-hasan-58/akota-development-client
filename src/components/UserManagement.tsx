@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight, CalendarDays, Layers3, Search, Users, UserCheck } from "lucide-react";
+import { CalendarDays, Coins, Search, Users, UserCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useAuth } from "./AuthProvider";
 import { UserActions, UserAvatar } from "./UserActions";
@@ -54,22 +54,21 @@ export function UserManagement() {
         {filtered.map(member => <article key={member.id} className="relative min-w-0 rounded-3xl border border-sky-200/70 bg-white shadow-sm shadow-sky-900/5 transition-shadow hover:shadow-lg hover:shadow-sky-900/10 focus-within:ring-2 focus-within:ring-sky-400">
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-24 rounded-t-3xl bg-gradient-to-br from-sky-200 via-sky-100 to-white" />
           <div className="absolute right-1 top-1 z-20"><UserActions target={member} onChanged={(updated, refreshed) => { setMembers(items => items.map(item => item.id === updated.id ? updated : item)); setNotice(refreshed ? "ইউজার রিফ্রেশ হয়েছে। নতুন তথ্য দেখে আবার অ্যাকশন নির্বাচন করুন।" : updated.status === "ACTIVE" ? "অ্যাক্সেস চালু হয়েছে। " : "অ্যাক্সেস টার্মিনেট হয়েছে। ইউজার আর লগইন করতে পারবেন না।"); setRetry(value => value + 1); }} /></div>
-          <Link href={`/admin/users/${member.id}`} className="group relative flex h-full flex-col rounded-3xl px-3 pb-3 pt-14 text-center sm:px-5 sm:pb-4" aria-label={`${member.name}-এর সম্পূর্ণ প্রোফাইল দেখুন`}>
+          <Link href={`/admin/users/${member.id}`} className="relative flex h-full flex-col rounded-3xl px-3 pb-3 pt-14 text-center sm:px-5 sm:pb-4" aria-label={`${member.name}-এর সম্পূর্ণ প্রোফাইল দেখুন`}>
             <span className={`absolute left-3 top-4 inline-flex max-w-[calc(100%_-_3.5rem)] items-center gap-1 rounded-full px-2 py-1 text-[10px] font-semibold ring-1 ring-inset ${member.status === "TERMINATED" ? "bg-amber-50 text-amber-800 ring-amber-200" : "bg-emerald-50 text-emerald-800 ring-emerald-200"}`}><span aria-hidden="true" className={`h-1.5 w-1.5 shrink-0 rounded-full ${member.status === "TERMINATED" ? "bg-amber-500" : "bg-emerald-500"}`} />{member.status === "TERMINATED" ? "টার্মিনেটেড" : "অ্যাক্টিভ"}</span>
             <UserAvatar />
             <h2 className="mt-3 break-words text-sm font-bold leading-snug sm:text-base">{member.name}</h2>
             <p className="mt-1 break-all text-[11px] leading-relaxed text-slate-500 sm:text-xs">{member.email}</p>
             <dl className="mt-4 flex flex-1 flex-col gap-3">
               <div className="flex items-center justify-between gap-2 rounded-2xl bg-sky-soft px-3 py-3 text-sky-900">
-                <dt className="flex items-center gap-1.5 text-xs font-semibold"><Layers3 aria-hidden="true" className="h-4 w-4 shrink-0" />শেয়ার</dt>
+                <dt className="flex items-center gap-1.5 text-xs font-semibold"><Coins aria-hidden="true" className="h-4 w-4 shrink-0" />শেয়ার</dt>
                 <dd className={member.shares == null ? "text-[10px] font-semibold" : "text-xl font-extrabold tabular-nums"}>{member.shares == null ? "দেওয়া হয়নি" : formatNumber(member.shares)}</dd>
               </div>
-              <div className="mb-3 mt-auto text-left">
+              <div className="mt-auto text-left">
                 <dt className="flex items-center gap-1.5 text-[10px] text-slate-500"><CalendarDays aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />রেজিস্ট্রেশন</dt>
                 <dd className="mt-1 text-xs font-medium text-slate-700">{userDate(member.createdAt)}</dd>
               </div>
             </dl>
-            <span className="flex min-h-11 items-center justify-between gap-2 border-t border-sky-100 pt-2 text-xs font-semibold text-sky-700 transition-colors group-hover:text-sky-900">প্রোফাইল দেখুন<ArrowUpRight aria-hidden="true" className="h-4 w-4 shrink-0" /></span>
           </Link>
         </article>)}
       </div>

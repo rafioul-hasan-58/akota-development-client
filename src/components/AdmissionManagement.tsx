@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ChevronLeft, ChevronRight, Pencil, Plus, ReceiptText, RefreshCw, Save, Search, Trash2, Wallet } from "lucide-react";
+import { Banknote, Building2, Check, ChevronLeft, ChevronRight, Pencil, Plus, ReceiptText, RefreshCw, Save, Search, Smartphone, Trash2, Wallet } from "lucide-react";
 import { ApiError, errorMessage } from "@/lib/api";
 import { admissionInput, admissionLocalTime, admissionsApi, recentAdmissions, type Admission, type AdmissionInput, type AdmissionPayment, type RecentAdmissionPayment } from "@/lib/admissions";
 import { bdt, type PaymentMethod } from "@/lib/payments";
@@ -10,12 +10,20 @@ import { usersApi, type UserSummary } from "@/lib/users";
 import { BackButton } from "./BackButton";
 import { useAuth } from "./AuthProvider";
 import { AdmissionMemberPicker } from "./AdmissionMemberPicker";
+import { PaymentDateTime } from "./PaymentDateTime";
+import { dhakaNow } from "@/lib/payment-calculation";
 
 const panel = "rounded-2xl border border-sky-100 bg-white p-4 shadow-sm shadow-sky-100/50";
 const action = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-sky-700 px-4 py-2 text-xs font-semibold text-white transition hover:bg-sky-800 disabled:opacity-50";
 const softAction = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-sky-soft px-3 text-xs font-semibold text-sky-800 transition hover:bg-sky-soft-hover disabled:opacity-50";
 const input = "mt-1 min-h-11 w-full min-w-0 rounded-xl border border-sky-200 bg-white px-3 py-2 text-sm text-[#07286d]";
 const methods: Record<PaymentMethod, string> = { CASH: "ক্যাশ", BKASH: "বিকাশ", NOGOD: "নগদ", BANK: "ব্যাংক" };
+const methodOptions = [
+  { value: "CASH", icon: Banknote },
+  { value: "BKASH", icon: Smartphone },
+  { value: "NOGOD", icon: Wallet },
+  { value: "BANK", icon: Building2 },
+] as const;
 const pageSize = 6;
 
 export function AdmissionManagement() {
@@ -158,14 +166,15 @@ function AdmissionMember({ member, initialPaymentId, onBusy }: { member: UserSum
 function AdmissionEntryForm({ remaining, original, disabled, inactive, onCancel, onSubmit }: { remaining: number; original?: AdmissionPayment; disabled: boolean; inactive: boolean; onCancel: () => void; onSubmit: (body: Partial<AdmissionInput>) => Promise<void> }) {
   const [amount, setAmount] = useState(original ? String(original.amount) : "");
   const [method, setMethod] = useState<PaymentMethod>(original?.method ?? "CASH");
-  const [paidOn, setPaidOn] = useState(original ? admissionLocalTime(original.paidOn) : "");
+  const [paidOn, setPaidOn] = useState(() => original ? admissionLocalTime(original.paidOn) : dhakaNow());
+  const [dateChanged, setDateChanged] = useState(false);
   const [error, setError] = useState("");
   const blocked = !original && (inactive || remaining === 0);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError("");
     if (disabled || blocked) return;
     try {
-      const body = admissionInput(amount, method, paidOn, remaining, original);
+      const body = admissionInput(amount, method, original || dateChanged ? paidOn : "", remaining, original);
       if (!Object.keys(body).length) { setError("কোনো তথ্য পরিবর্তন করা হয়নি।"); return; }
       await onSubmit(body);
     } catch (cause) { setError(errorMessage(cause)); }
@@ -175,8 +184,20 @@ function AdmissionEntryForm({ remaining, original, disabled, inactive, onCancel,
     {blocked && <p className="mt-3 text-xs text-slate-500">{inactive ? "নতুন পেমেন্টের জন্য সদস্যের অ্যাক্সেস সক্রিয় থাকতে হবে।" : "অ্যাডমিশনের সম্পূর্ণ টাকা পরিশোধ করা হয়েছে।"}</p>}
     <fieldset disabled={disabled || blocked} className="mt-3 space-y-3 disabled:opacity-50">
       <label className="block text-xs font-semibold">টাকার পরিমাণ<input autoFocus={!!original} className={input} inputMode="numeric" required maxLength={8} value={amount} onChange={event => setAmount(event.target.value)} placeholder="যেমন: 5000" /><span className="mt-1 block text-[11px] font-normal text-slate-500">সর্বোচ্চ {bdt(remaining + (original?.amount ?? 0))}</span></label>
-      <label className="block text-xs font-semibold">পেমেন্টের মাধ্যম<select className={input} value={method} onChange={event => setMethod(event.target.value as PaymentMethod)}>{Object.entries(methods).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-      <label className="block text-xs font-semibold">পেমেন্টের তারিখ ও সময় (বাংলাদেশ)<input className={input} type="datetime-local" required={!!original} value={paidOn} onChange={event => setPaidOn(event.target.value)} />{!original && <span className="mt-1 block text-[11px] font-normal text-slate-500">খালি রাখলে বর্তমান সময় ব্যবহার হবে।</span>}</label>
+      <fieldset className="min-w-0"><legend className="mb-2 text-xs font-semibold">পেমেন্টের মাধ্যম</legend>
+        <div className="grid grid-cols-2 gap-2">{methodOptions.map(({ value, icon: Icon }) => <label key={value} className="relative min-w-0 cursor-pointer">
+          <input type="radio" name="admission-method" value={value} checked={method === value} onChange={() => setMethod(value)} className="peer sr-only" />
+          <span className="flex min-h-16 items-center gap-2 rounded-xl border border-sky-100 bg-white p-2.5 text-sky-800 transition peer-checked:border-sky-500 peer-checked:bg-sky-soft peer-focus-visible:ring-2 peer-focus-visible:ring-sky-500 peer-focus-visible:ring-offset-2 peer-disabled:cursor-not-allowed sm:p-3">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-50"><Icon aria-hidden="true" className="h-4 w-4" /></span>
+            <span className="min-w-0 flex-1 text-xs font-semibold">{methods[value]}</span>
+            {method === value && <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-sky-700" />}
+          </span>
+        </label>)}</div>
+      </fieldset>
+      <fieldset className="min-w-0"><legend className="mb-2 text-xs font-semibold">পেমেন্টের তারিখ ও সময় (বাংলাদেশ)</legend>
+        <PaymentDateTime value={paidOn} onChange={value => { setPaidOn(value); setDateChanged(true); }} />
+        {!original && <div className="mt-2 flex flex-wrap items-center justify-between gap-2"><p className="text-[11px] text-slate-500">{dateChanged ? "নির্বাচিত তারিখ ও সময় ব্যবহার হবে।" : "সময় পরিবর্তন না করলে বর্তমান সময় ব্যবহার হবে।"}</p>{dateChanged && <button type="button" className={softAction} onClick={() => { setPaidOn(dhakaNow()); setDateChanged(false); }}>বর্তমান সময়</button>}</div>}
+      </fieldset>
       {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
       <div className="flex flex-wrap gap-2"><button type="submit" className={action}><Save aria-hidden="true" className="h-4 w-4" />{disabled ? "সংরক্ষণ হচ্ছে…" : original ? "আপডেট সংরক্ষণ" : "পেমেন্ট সংরক্ষণ"}</button>{original && <button type="button" onClick={onCancel} className={softAction}>বাতিল</button>}</div>
     </fieldset>
