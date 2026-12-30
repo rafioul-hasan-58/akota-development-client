@@ -2,19 +2,20 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { HandCoins, LayoutGrid, Menu, PieChart, ReceiptText, Settings, Users, X } from "lucide-react";
+import { ClipboardList, HandCoins, LayoutGrid, Menu, PieChart, ReceiptText, Settings, Users, X } from "lucide-react";
 import type { AdminTab } from "@/components/AdminDashboardClient";
 
 export const ADMIN_LINKS = [
   { id: "overview", label: "ওভারভিউ", icon: LayoutGrid },
   { id: "members", label: "ইউজার ম্যানেজমেন্ট", icon: Users },
   { id: "deposits", label: "মাসিক ডিপোজিট", icon: ReceiptText },
+  { id: "admissions", label: "অ্যাডমিশন ম্যানেজমেন্ট", icon: ClipboardList },
   { id: "investments", label: "ইনভেস্টমেন্ট ম্যানেজমেন্ট", icon: PieChart },
   { id: "loans", label: "লোন ম্যানেজমেন্ট", icon: HandCoins },
   { id: "settings", label: "সেটিংস", icon: Settings },
 ] as const;
 
-export const adminTabHref = (tab: AdminTab) => tab === "members" ? "/admin/users" : tab === "deposits" ? "/admin/deposits" : `/dashboard?admin=${tab}`;
+export const adminTabHref = (tab: AdminTab) => tab === "members" ? "/admin/users" : tab === "admissions" ? "/admin/admissions" : tab === "deposits" ? "/admin/deposits" : `/dashboard?admin=${tab}`;
 
 export function AdminMenu({ active }: { active: AdminTab | null }) {
   const dialog = useRef<HTMLDialogElement>(null);

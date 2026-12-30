@@ -24,7 +24,15 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
     (path.length === 3 && path[1] === "members" && /^[a-f\d]{24}$/i.test(path[2]) && request.method === "GET") ||
     (path.length === 2 && /^[a-f\d]{24}$/i.test(path[1]) && request.method === "DELETE")
   );
-  const allowed = paymentsRoute || usersRoute || path[0] === "auth" && (
+  const admissionsRoute = path[0] === "admissions" && (
+    (path.length === 2 && path[1] === "me" && request.method === "GET") ||
+    (path[1] === "members" && /^[a-f\d]{24}$/i.test(path[2] ?? "") && (
+      (path.length === 3 && request.method === "GET") ||
+      (path.length === 4 && path[3] === "history" && request.method === "POST") ||
+      (path.length === 5 && path[3] === "history" && /^[a-f\d]{24}$/i.test(path[4]) && ["PATCH", "DELETE"].includes(request.method))
+    ))
+  );
+  const allowed = admissionsRoute || paymentsRoute || usersRoute || path[0] === "auth" && (
     (path.length === 2 && ((request.method === "POST" && POST_ACTIONS.has(action)) || (request.method === "GET" && action === "me") || (request.method === "PATCH" && action === "profile"))) ||
     (request.method === "PATCH" && adminProfile)
   );
@@ -81,7 +89,7 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
     const retryAfter = upstream.headers.get("retry-after");
     if (retryAfter) response.headers.set("Retry-After", retryAfter);
     if (newToken) response.cookies.set(COOKIE, newToken, cookieOptions);
-    if ((upstream.ok && payload.success && ["logout", "change-password", "reset-password"].includes(action)) || (upstream.status === 401 && (paymentsRoute || usersRoute || action === "me" || action === "profile" || action === "users" || action === "logout"))) {
+    if ((upstream.ok && payload.success && ["logout", "change-password", "reset-password"].includes(action)) || (upstream.status === 401 && (admissionsRoute || paymentsRoute || usersRoute || action === "me" || action === "profile" || action === "users" || action === "logout"))) {
       response.cookies.set(COOKIE, "", { ...cookieOptions, maxAge: 0 });
     }
     return response;

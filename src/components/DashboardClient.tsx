@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { MemberPayments } from "@/components/MemberPayments";
+import { AdmissionLoanCard } from "@/components/AdmissionLoanCard";
 import { paymentsApi, type PaymentOverview, type RecentPaymentsPage } from "@/lib/payments";
 import { errorMessage } from "@/lib/api";
 import { AdminMenu, ADMIN_LINKS, adminTabHref } from "@/components/AdminMenu";
@@ -136,8 +137,8 @@ export function DashboardClient({ initialTab = "overview", initialAdminTab = nul
     );
   }
 
-  if (depositRoute && !isAdmin) {
-    return <main className="mx-auto max-w-lg space-y-4 px-4 py-8"><p role="alert">শুধু অ্যাডমিন মাসিক জমা পরিচালনা করতে পারবেন।</p><BackButton href="/dashboard" /></main>;
+  if (adminTab !== null && !isAdmin) {
+    return <main className="mx-auto max-w-lg space-y-4 px-4 py-8"><p role="alert">শুধু অ্যাডমিন এই পৃষ্ঠা দেখতে পারবেন।</p><BackButton href="/dashboard" /></main>;
   }
 
   const shares = user.shares == null ? "দেওয়া হয়নি" : formatNumber(user.shares);
@@ -238,17 +239,7 @@ export function DashboardClient({ initialTab = "overview", initialAdminTab = nul
 
               {/* Quick Stats Grid */}
               <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-2xl border border-rose-100 bg-rose-50/40 p-4 shadow-sm shadow-rose-100/60">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-100 text-rose-600">
-                    <Wallet className="h-4.5 w-4.5" />
-                  </div>
-                  <p className="mt-3 text-[11.5px] font-medium text-rose-700">
-                    ঋণ
-                  </p>
-                  <p className="mt-0.5 text-[18px] font-extrabold text-rose-600">
-                    {formatBDT(0)}
-                  </p>
-                </div>
+                <AdmissionLoanCard />
 
                 <div className="rounded-2xl border border-sky-100 bg-white p-4 shadow-sm shadow-sky-100/60">
                   <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">

@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { LayoutGrid, LogOut, ReceiptText, Settings, ShieldCheck, UserRound, Users } from "lucide-react";
+import { ClipboardList, LayoutGrid, LogOut, ReceiptText, Settings, ShieldCheck, UserRound, Users } from "lucide-react";
 import { useAuth, type SessionUser } from "./AuthProvider";
 import { errorMessage } from "@/lib/api";
 
@@ -15,6 +15,7 @@ const MEMBER_LINKS = [
 const ADMIN_LINKS = [
   { href: "/admin/users", label: "ইউজার ম্যানেজমেন্ট", icon: Users },
   { href: "/admin/deposits", label: "মাসিক ডিপোজিট", icon: ReceiptText },
+  { href: "/admin/admissions", label: "অ্যাডমিশন ম্যানেজমেন্ট", icon: ClipboardList },
   { href: "/dashboard?admin=settings", label: "সেটিংস", icon: Settings },
 ];
 

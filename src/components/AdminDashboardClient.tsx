@@ -9,6 +9,7 @@ import { AddPayment } from "./AddPayment";
 import { CashierPayments } from "./CashierPayments";
 import { UserManagement } from "./UserManagement";
 import { AdminOverview } from "./AdminOverview";
+import { AdmissionManagement } from "./AdmissionManagement";
 
 import { useState } from "react";
 
@@ -17,7 +18,7 @@ import { useAuth } from "@/components/AuthProvider";
 
 import { PORTFOLIO_INVESTMENTS } from "@/lib/mock-data";
 
-export type AdminTab = "overview" | "members" | "deposits" | "investments" | "loans" | "settings";
+export type AdminTab = "overview" | "members" | "deposits" | "admissions" | "investments" | "loans" | "settings";
 const panel = "rounded-3xl border border-sky-100 bg-white p-5 shadow-sm shadow-sky-100/50";
 const action = "rounded-xl bg-sky-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-sky-800";
 
@@ -38,6 +39,7 @@ export function AdminDashboardClient({ tab, setTab, depositForm = false }: { tab
         {tab === "overview" && <AdminOverview setTab={setTab} />}
 
         {tab === "members" && <UserManagement />}
+        {tab === "admissions" && <AdmissionManagement />}
 
         {tab === "deposits" && (depositForm ? <div className="mx-auto max-w-lg space-y-4"><BackButton onClick={() => { if (window.history.length > 1) router.back(); else router.replace("/admin/deposits"); }} /><AddPayment /></div> : <CashierPayments />)}
 
