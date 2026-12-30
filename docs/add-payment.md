@@ -4,9 +4,9 @@ Open the admin menu → Monthly Deposits to view recent deposits at `/admin/depo
 
 Click **+ Add Deposit** to open the Bengali Add Payment screen at `/admin/deposits/add`; its back link returns to recent deposits. ADMIN and SUPER_ADMIN can use it; the server also authorizes every write. The member picker loads all pages of the existing user directory and shows active members supported by the payment API.
 
-The form offers a year selector and multiple unpaid months. Shares always come from the member's current User.shares; the cashier cannot override them. Saved payments retain that snapshot without changing the member profile.
+The form offers four compact year buttons (25, 26, 27, 28) and minimal month buttons supporting multiple unpaid months. Shares always come from the member's current User.shares; the cashier cannot override them. Saved payments retain that snapshot without changing the member profile.
 
-Payment time is entered in Bangladesh time (UTC+06:00), initially the current date and time. The deadline is the first Friday of the installment month at 19:00. Exactly 19:00 is on time; a later instant incurs ৳200 per current share for that month. Future months have no fine. Changing the member, year, selected months or payment time recalculates the suggested fine.
+Payment time uses compact inline day/month/year and hour/minute/AM-PM selectors, in Bangladesh time (UTC+06:00), initially the current date and time. Changing the month or year clamps the day to a valid date. The deadline is the first Friday of the installment month at 19:00. Exactly 19:00 is on time; a later instant incurs ৳200 per current share for that month. Future months have no fine. For late months, automatic fine calculation is selected by default; selecting the custom fine radio reveals the amount input. Changing the member, year, selected months or payment time recalculates the suggested fine.
 
 ## API
 
