@@ -7,7 +7,8 @@ export type Payment = {
 };
 export type PaymentOverview = {
   user: { id: string; name: string; membershipNumber: string | null; shares: number };
-  year: number; sharePrice: number; totalFund: number; paidMonths: number; totalAmount: number; totalFine: number;
+  year: number; sharePrice: number; monthlyAmount: number; totalDeposits: number; totalFund: number;
+  paidMonths: number; totalAmount: number; totalFine: number;
   months: { month: number; paid: boolean; payment: Payment | null }[];
 };
 // The admin Add Payment screen can select the shares snapshotted on this payment.
@@ -19,7 +20,7 @@ export type RecentPayment = Payment & {
 };
 export type RecentPaymentsPage = { items: RecentPayment[]; total: number; page: number; limit: number; totalPages: number };
 export const paymentsApi = {
-  recent: (year: number, page = 1) => api<RecentPaymentsPage>(`/payments/recent?year=${year}&page=${page}&limit=20`),
+  recent: (year?: number, page = 1) => api<RecentPaymentsPage>(`/payments/recent?page=${page}&limit=20${year === undefined ? '' : `&year=${year}`}`),
   own: (year: number) => api<PaymentOverview>(`/payments/me?year=${year}`),
   member: (userId: string, year: number) => api<PaymentOverview>(`/payments/members/${encodeURIComponent(userId)}?year=${year}`),
   preview: (body: PaymentInput) => api<PaymentPreview>('/payments/preview', 'POST', body),

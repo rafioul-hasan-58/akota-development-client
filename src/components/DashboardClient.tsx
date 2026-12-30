@@ -8,7 +8,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  ArrowUpRight,
   BadgeCheck,
   CalendarClock,
   CheckCircle2,
@@ -25,13 +24,12 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { MemberPayments } from "@/components/MemberPayments";
-import { paymentsApi, type PaymentOverview } from "@/lib/payments";
+import { MONTHS, paymentsApi, type PaymentOverview, type RecentPaymentsPage } from "@/lib/payments";
 import { errorMessage } from "@/lib/api";
 import { AdminMenu, ADMIN_LINKS } from "@/components/AdminMenu";
 import { AdminDashboardClient, type AdminTab } from "@/components/AdminDashboardClient";
 import { ProfileEditor } from "@/components/ProfileEditor";
 import {
-  MONTHLY_GROWTH_BARS,
   PORTFOLIO_INVESTMENTS,
   formatBDT,
 } from "@/lib/mock-data";
@@ -60,16 +58,47 @@ export function DashboardClient({ initialTab = "overview", initialAdminTab = nul
     if (depositRoute) { router.push(`/dashboard?admin=${tab}`); return; }
     updateAdminTab(tab);
   };
-  const [overview, setOverview] = useState<PaymentOverview | null>(null);
-  const [paymentError, setPaymentError] = useState("");
+  const [now, setNow] = useState(() => Date.now());
+  const [retry, setRetry] = useState(0);
+  const [result, setResult] = useState<{ key: string; data: PaymentOverview | null; error: string } | null>(null);
+  const dateParts = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Dhaka", year: "numeric", month: "numeric" }).formatToParts(now);
+  const year = Number(dateParts.find(part => part.type === "year")?.value);
+  const month = Number(dateParts.find(part => part.type === "month")?.value);
   const paymentUserId = user?.id;
+  const paymentKey = `${paymentUserId}:${year}:${month}:${retry}`;
+  const current = result?.key === paymentKey ? result : null;
+  const overview = current?.data;
+  const paymentError = current?.error;
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
   useEffect(() => {
     if (!paymentUserId) return;
     let cancelled = false;
-    paymentsApi.own(new Date().getFullYear()).then(({ data }) => { if (!cancelled) setOverview(data); }).catch(error => { if (!cancelled) setPaymentError(errorMessage(error)); });
+    paymentsApi.own(year).then(({ data }) => {
+      if (!cancelled) setResult({ key: paymentKey, data, error: "" });
+    }).catch(error => {
+      if (!cancelled) setResult({ key: paymentKey, data: null, error: errorMessage(error) });
+    });
     return () => { cancelled = true; };
-  }, [paymentUserId]);
+  }, [paymentUserId, year, paymentKey]);
   const isAdmin = user?.accountRole === "admin";
+  const [recentRetry, setRecentRetry] = useState(0);
+  const [recentResult, setRecentResult] = useState<{ key: string; data: RecentPaymentsPage | null; error: string } | null>(null);
+  const recentKey = `${paymentUserId}:${year}:${month}:${recentRetry}`;
+  const recentCurrent = recentResult?.key === recentKey ? recentResult : null;
+  const showOverview = activeTab === "overview" && adminTab === null && !depositRoute;
+  useEffect(() => {
+    if (!paymentUserId || !isAdmin || !showOverview) return;
+    let cancelled = false;
+    paymentsApi.recent().then(({ data }) => {
+      if (!cancelled) setRecentResult({ key: recentKey, data, error: "" });
+    }).catch(error => {
+      if (!cancelled) setRecentResult({ key: recentKey, data: null, error: errorMessage(error) });
+    });
+    return () => { cancelled = true; };
+  }, [paymentUserId, isAdmin, showOverview, year, recentKey]);
   const selectTab = (tab: TabId) => {
     if (depositRoute) { router.push(`/dashboard?tab=${tab}`); return; }
     updateAdminTab(null); setActiveTab(tab);
@@ -117,9 +146,9 @@ export function DashboardClient({ initialTab = "overview", initialAdminTab = nul
     return <main className="mx-auto max-w-lg space-y-4 px-4 py-8"><p role="alert">শুধু অ্যাডমিন মাসিক জমা পরিচালনা করতে পারবেন।</p><Link href="/dashboard" className="inline-flex min-h-11 items-center font-semibold text-sky-700">ড্যাশবোর্ডে ফিরুন</Link></main>;
   }
 
-  // The profile API does not provide account balances or payment schedules.
   const totalEquity = overview?.totalAmount ?? null;
-  const monthlyInstallment = overview ? user.shares * overview.sharePrice : null;
+  const monthlyInstallment = overview?.monthlyAmount ?? null;
+  const currentMonth = overview?.months.find(item => item.month === month);
   const shares = user.shares == null ? "দেওয়া হয়নি" : formatNumber(user.shares);
 
   const handleLogout = async () => {
@@ -127,10 +156,16 @@ export function DashboardClient({ initialTab = "overview", initialAdminTab = nul
     router.replace("/login");
   };
 
-  const paymentRecords = (overview?.months ?? []).flatMap(({ payment }) => payment ? [{
+  const ownPayments = (overview?.months ?? []).flatMap(({ payment }) => payment ? [payment] : [])
+    .sort((a, b) => Date.parse(b.paidOn) - Date.parse(a.paidOn) || b.month - a.month);
+  // Preserve the recent endpoint's newest-added order for organization deposits.
+  const paymentRecords = (isAdmin ? recentCurrent?.data?.items ?? [] : ownPayments).map(payment => ({
     id: payment.id, month: new Date(Date.UTC(payment.year, payment.month - 1, 1)).toLocaleDateString("bn-BD", { month: "long", year: "numeric" }),
     amount: payment.amount + payment.fine, status: "Paid" as const, date: displayDate(payment.paidOn), method: payment.method,
-  }] : []).reverse();
+    memberName: "user" in payment ? (payment as RecentPaymentsPage["items"][number]).user.name : null,
+  }));
+  const recentLoading = isAdmin ? !recentCurrent : !current;
+  const recentError = isAdmin ? recentCurrent?.error : paymentError;
   return (
     <div className="min-h-screen pb-24">
       {/* Compact Mobile-First Header */}
@@ -165,7 +200,6 @@ export function DashboardClient({ initialTab = "overview", initialAdminTab = nul
       {/* Main Mobile Content Area */}
       <main className={`mx-auto w-full ${isAdmin && (adminTab === "deposits" || adminTab === "members") ? "max-w-6xl" : "max-w-lg"} px-4 pt-5`}>
 
-        {paymentError && <p role="alert" className="mb-4 text-rose-700">{paymentError}</p>}
         {isAdmin && <section className="mb-4 hidden rounded-2xl border border-sky-100 bg-white p-4 sm:block"><h2 className="text-sm font-bold text-[#07286d]">অ্যাডমিন কার্যক্রম</h2><div className="mt-3 flex flex-wrap gap-2">{ADMIN_LINKS.map(({ id, label }) => <button key={id} type="button" onClick={() => setAdminTab(id)} aria-pressed={adminTab === id} className={`rounded-xl px-3 py-2 text-xs font-semibold ${adminTab === id ? "bg-[#07286d] text-white" : "bg-sky-50 text-sky-700"}`}>{label}</button>)}</div></section>}
         {isAdmin && <div hidden={adminTab === null}><AdminDashboardClient key={user.id} tab={adminTab ?? "overview"} setTab={setAdminTab} depositForm={depositForm} /></div>}
         <AnimatePresence mode="wait">
@@ -178,6 +212,13 @@ export function DashboardClient({ initialTab = "overview", initialAdminTab = nul
               transition={{ duration: 0.24 }}
               className="space-y-4"
             >
+              {!current && <p role="status" className="text-sm text-slate-500">জমার তথ্য লোড হচ্ছে…</p>}
+              {paymentError && <div role="alert" className="rounded-2xl bg-rose-50 p-4 text-sm text-rose-700">
+                <p>জমার তথ্য লোড করা যায়নি।</p>
+                <p>{paymentError}</p>
+                <button type="button" onClick={() => setRetry(value => value + 1)} className="mt-2 min-h-11 font-semibold underline">আবার চেষ্টা করুন</button>
+              </div>}
+              {overview && overview.paidMonths === 0 && <p role="status" className="text-sm text-slate-500">এ বছরে কোনো জমা নেই।</p>}
               {/* Total Equity Hero Card */}
               <div className="relative overflow-hidden rounded-[26px] bg-gradient-to-br from-sky-500 via-[#0284c7] to-[#0a3b9e] p-5 text-white shadow-[0_20px_40px_-15px_rgba(14,165,233,0.55)]">
                 <div
@@ -198,14 +239,14 @@ export function DashboardClient({ initialTab = "overview", initialAdminTab = nul
                   </div>
                   <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-semibold backdrop-blur-sm">
                     <BadgeCheck className="h-3.5 w-3.5" />
-                    সক্রিয়
+                    {user.status === "ACTIVE" ? "সক্রিয়" : user.status === "TERMINATED" ? "সদস্যপদ বাতিল" : "তথ্য নেই"}
                   </span>
                 </div>
 
                 <div className="relative mt-5 flex items-center justify-between rounded-2xl bg-white/15 px-3.5 py-2.5 backdrop-blur-sm">
                   <div className="flex items-center gap-2 text-[12.5px]">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-300" />
-                    <span>ডিসেম্বরের জমা পরিশোধিত</span>
+                    {currentMonth?.paid ? <CheckCircle2 className="h-4 w-4 text-emerald-300" /> : <Clock3 className="h-4 w-4 text-sky-100" />}
+                    <span>{MONTHS[month - 1]}: {currentMonth ? currentMonth.paid ? "জমা পরিশোধিত" : "জমা অপরিশোধিত" : "তথ্য নেই"}</span>
                   </div>
                   <span className="text-[11.5px] font-semibold text-sky-100">
                     পরবর্তী: দেওয়া হয়নি
@@ -223,7 +264,7 @@ export function DashboardClient({ initialTab = "overview", initialAdminTab = nul
                     মোট জমা
                   </p>
                   <p className="mt-0.5 text-[18px] font-extrabold text-[#07286d]">
-                    {formatBDT(null)}
+                    {formatBDT(overview?.totalDeposits ?? null)}
                   </p>
                 </div>
 
@@ -235,7 +276,7 @@ export function DashboardClient({ initialTab = "overview", initialAdminTab = nul
                     সম্ভাব্য লাভের অংশ
                   </p>
                   <p className="mt-0.5 flex items-center gap-1 text-[18px] font-extrabold text-emerald-600">
-                    {formatBDT(null)}
+                    {formatBDT(0)}
                   </p>
                 </div>
 
@@ -259,54 +300,16 @@ export function DashboardClient({ initialTab = "overview", initialAdminTab = nul
                     বর্তমান তহবিল
                   </p>
                   <p className="mt-0.5 text-[18px] font-extrabold text-[#07286d]">
-                    {paymentError ? "তথ্য পাওয়া যায়নি" : overview ? formatBDT(overview.totalFund) : "লোড হচ্ছে…"}
+                    {!current ? "লোড হচ্ছে…" : paymentError ? "তথ্য পাওয়া যায়নি" : formatBDT(overview?.totalFund ?? null)}
                   </p>
                 </div>
               </div>
 
-              {/* Group Pool Growth Bar Chart */}
+              {/* Monthly fund history is not available from the backend yet. */}
               <div className="rounded-[24px] border border-sky-100 bg-white p-4 shadow-sm shadow-sky-100/60">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h2 className="text-[15px] font-bold text-[#07286d]">
-                      তহবিল বৃদ্ধির ধারা
-                    </h2>
-                    <p className="text-[11.5px] text-slate-500">
-                      গত ৬ মাসের সম্মিলিত মূলধন
-                    </p>
-                  </div>
-                  <span className="inline-flex items-center gap-0.5 rounded-full bg-sky-50 px-2.5 py-1 text-[11px] font-bold text-sky-600">
-                    +২০.৯%
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </span>
-                </div>
-
-                <div className="mt-4 flex h-28 items-end gap-2.5">
-                  {MONTHLY_GROWTH_BARS.map((bar, i) => (
-                    <div
-                      key={bar.label}
-                      className="flex flex-1 flex-col items-center gap-1.5"
-                    >
-                      <div className="relative flex h-24 w-full items-end overflow-hidden rounded-t-xl bg-sky-50">
-                        <motion.div
-                          className={`w-full rounded-t-xl ${
-                            i === MONTHLY_GROWTH_BARS.length - 1
-                              ? "bg-gradient-to-t from-[#0a3b9e] to-sky-400"
-                              : "bg-gradient-to-t from-sky-500 to-sky-300"
-                          }`}
-                          initial={{ height: 0 }}
-                          animate={{ height: `${bar.value}%` }}
-                          transition={{ duration: 0.55, delay: i * 0.06 }}
-                        />
-                      </div>
-                      <span className="text-[10.5px] font-semibold text-slate-400">
-                        {bar.label}
-                      </span>
-                    </div>
-                  ))}
-                </div>
+                <h2 className="text-[15px] font-bold text-[#07286d]">তহবিল বৃদ্ধির ধারা</h2>
+                <p className="mt-3 text-sm text-slate-500">তহবিলের তথ্য এখনো পাওয়া যায়নি।</p>
               </div>
-
               {/* Recent Deposits Preview */}
               <div className="rounded-[24px] border border-sky-100 bg-white p-4 shadow-sm shadow-sky-100/60">
                 <div className="mb-3 flex items-center justify-between">
@@ -315,13 +318,17 @@ export function DashboardClient({ initialTab = "overview", initialAdminTab = nul
                   </h2>
                   <button
                     type="button"
-                    onClick={() => selectTab("deposits")}
+                    onClick={() => isAdmin ? router.push("/admin/deposits") : selectTab("deposits")}
                     className="text-[12px] font-semibold text-sky-600"
                   >
                     সব দেখুন →
                   </button>
                 </div>
                 <div className="space-y-2.5">
+                  {recentLoading ? <p role="status" className="py-3 text-sm text-slate-500">জমার তথ্য লোড হচ্ছে…</p> : recentError ? <div role="alert" className="text-sm text-rose-700">
+                    <p>{recentError}</p>
+                    <button type="button" onClick={() => isAdmin ? setRecentRetry(value => value + 1) : setRetry(value => value + 1)} className="min-h-11 font-semibold underline">আবার চেষ্টা করুন</button>
+                  </div> : paymentRecords.length === 0 && <p className="py-3 text-sm text-slate-500">{isAdmin ? "কোনো জমা পাওয়া যায়নি।" : "এ বছরে কোনো জমা নেই।"}</p>}
                   {paymentRecords.slice(0, 3).map((rec) => (
                     <div
                       key={rec.id}
@@ -342,6 +349,7 @@ export function DashboardClient({ initialTab = "overview", initialAdminTab = nul
                           )}
                         </div>
                         <div>
+                          {rec.memberName && <p className="break-words text-[13.5px] font-bold text-[#07286d]">{rec.memberName}</p>}
                           <p className="text-[13.5px] font-semibold text-[#07286d]">
                             {rec.month}
                           </p>

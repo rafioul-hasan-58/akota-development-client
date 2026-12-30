@@ -13,6 +13,8 @@ All paths below use `/api/v1` and the existing `{ success, statusCode, message, 
 
 ## Year overview
 
+The admin overview calls `/payments/recent?page=1&limit=20` without a year filter and displays the latest three deposits across all installment years. The endpoint orders by `createdAt` descending, then `id` descending; `paidOn` is the displayed payment date. The cashier's year-filtered list continues to pass `year` explicitly. The member `/payments/me` endpoint still requires an installment year.
+
 Returns `user` (id, name, membershipNumber, current shares), `year`, `sharePrice`, `paidMonths`, `totalAmount`, `totalFine`, and exactly 12 `months` entries in January–December order. Each entry is `{ month, paid, payment }`; unpaid months have `payment: null`. Payment contains only the saved schema fields. Totals use saved payment amounts, not the member's current shares.
 
 Year is required, from 1900 through 9999. Invalid IDs or input return 400; missing members return 404. Members cannot read another member's payments.
