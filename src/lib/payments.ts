@@ -7,7 +7,7 @@ export type Payment = {
 };
 export type PaymentOverview = {
   user: { id: string; name: string; membershipNumber: string | null; shares: number };
-  year: number; sharePrice: number; paidMonths: number; totalAmount: number; totalFine: number;
+  year: number; sharePrice: number; totalFund: number; paidMonths: number; totalAmount: number; totalFine: number;
   months: { month: number; paid: boolean; payment: Payment | null }[];
 };
 // The admin Add Payment screen can select the shares snapshotted on this payment.

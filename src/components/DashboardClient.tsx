@@ -259,7 +259,7 @@ export function DashboardClient({ initialTab = "overview", initialAdminTab = nul
                     বর্তমান তহবিল
                   </p>
                   <p className="mt-0.5 text-[18px] font-extrabold text-[#07286d]">
-                    ৳ ৫৮.৩ লাখ
+                    {paymentError ? "তথ্য পাওয়া যায়নি" : overview ? formatBDT(overview.totalFund) : "লোড হচ্ছে…"}
                   </p>
                 </div>
               </div>
