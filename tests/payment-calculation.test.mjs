@@ -6,6 +6,13 @@ const code = ts.transpileModule(fs.readFileSync('src/lib/payment-calculation.ts'
 const compiled = { exports: {} };
 new Function('exports', code)(compiled.exports);
 const { monthlyDeadline, paymentTime, lateMonths, FINE_PER_SHARE } = compiled.exports;
+test('deposit status distinguishes unpaid and overdue while keeping settled months paid', () => {
+  const deadline = monthlyDeadline(2027, 1).getTime();
+  assert.equal(compiled.exports.paymentStatus(2027, 1, false, deadline), 'unpaid');
+  assert.equal(compiled.exports.paymentStatus(2027, 1, false, deadline + 1), 'late');
+  assert.equal(compiled.exports.paymentStatus(2027, 1, true, deadline + 1), 'paid');
+  assert.equal(compiled.exports.paymentStatus(2027, 2, false, deadline + 1), 'unpaid');
+});
 test('first Friday is at 19:00 Bangladesh time, including a Friday on the first', () => {
   assert.equal(monthlyDeadline(2027, 1).toISOString(), '2027-01-01T13:00:00.000Z');
   assert.equal(monthlyDeadline(2027, 2).toISOString(), '2027-02-05T13:00:00.000Z');

@@ -11,7 +11,6 @@ import {
   ArrowUpRight,
   BadgeCheck,
   CalendarClock,
-  CalendarDays,
   CheckCircle2,
   Clock3,
   Home,
@@ -37,7 +36,7 @@ import {
   formatBDT,
 } from "@/lib/mock-data";
 
-type TabId = "overview" | "deposits" | "activity" | "investments" | "profile";
+type TabId = "overview" | "deposits" | "investments" | "profile";
 
 const TABS: {
   id: TabId;
@@ -46,7 +45,6 @@ const TABS: {
 }[] = [
   { id: "overview", label: "সারসংক্ষেপ", icon: LayoutGrid },
   { id: "deposits", label: "জমা", icon: ReceiptText },
-  { id: "activity", label: "কার্যক্রম", icon: CalendarDays },
   { id: "investments", label: "বিনিয়োগ", icon: PieChart },
   { id: "profile", label: "প্রোফাইল", icon: User },
 ];
@@ -438,21 +436,6 @@ export function DashboardClient({ initialTab = "overview", initialAdminTab = nul
             </motion.div>
           )}
 
-          {(!isAdmin || adminTab === null) && activeTab === "activity" && (
-            <motion.div
-              key="activity"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.24 }}
-              className="rounded-[26px] border border-sky-100 bg-white p-4 shadow-sm shadow-sky-100/60"
-            >
-              <h1 className="text-lg font-extrabold text-[#07286d]">মাসিক জমার বিবরণ</h1>
-              <p className="mt-1 text-xs text-slate-500">জমার বিবরণ দেখতে একটি মাস বেছে নিন।</p>
-              <MemberPayments />
-            </motion.div>
-          )}
-
           {(!isAdmin || adminTab === null) && activeTab === "profile" && (
             <motion.div
               key="profile"
@@ -508,7 +491,7 @@ export function DashboardClient({ initialTab = "overview", initialAdminTab = nul
         aria-label="ড্যাশবোর্ড মেনু"
         className="fixed right-0 bottom-0 left-0 z-40 border-t border-sky-100 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg"
       >
-        <div className="mx-auto grid max-w-lg grid-cols-5 px-2 py-2">
+        <div className="mx-auto grid max-w-lg grid-cols-4 px-2 py-2">
           {TABS.map((tab) => {
             const Icon = tab.icon;
             const isActive = (!isAdmin || adminTab === null) && activeTab === tab.id;

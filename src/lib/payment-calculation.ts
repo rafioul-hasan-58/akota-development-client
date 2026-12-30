@@ -14,3 +14,7 @@ export const dhakaNow = () => new Date(Date.now() + 21600000).toISOString().slic
 export function lateMonths(year: number, months: number[], paidOn: Date | null) {
   return paidOn ? months.filter(month => paidOn > monthlyDeadline(year, month)) : [];
 }
+export function paymentStatus(year: number, month: number, paid: boolean, now: number): 'paid' | 'unpaid' | 'late' {
+  if (paid) return 'paid';
+  return now > monthlyDeadline(year, month).getTime() ? 'late' : 'unpaid';
+}

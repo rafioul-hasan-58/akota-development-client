@@ -10,7 +10,7 @@ export default function DashboardPage(props: DashboardPageProps) {
 
 async function DashboardContent({ searchParams }: DashboardPageProps) {
   const { tab, admin } = await searchParams;
-  const initialTab = tab === "deposits" || tab === "activity" || tab === "investments" || tab === "profile" ? tab : "overview";
+  const initialTab = tab === "activity" ? "deposits" : tab === "deposits" || tab === "investments" || tab === "profile" ? tab : "overview";
   const initialAdminTab = admin === "overview" || admin === "members" || admin === "investments" || admin === "loans" || admin === "settings" ? admin : null;
   return <DashboardGuard><DashboardClient key={`${initialTab}:${initialAdminTab}`} initialTab={initialTab} initialAdminTab={initialAdminTab} /></DashboardGuard>;
 }
