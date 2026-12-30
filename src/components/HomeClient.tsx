@@ -46,7 +46,7 @@ export function HomeClient() {
       <Navbar />
 
       <main className="flex-1">
-        <section aria-labelledby="hero-title" className="relative mx-auto grid w-full max-w-5xl items-center gap-10 px-5 py-10 sm:px-6 sm:py-16 lg:grid-cols-[1.15fr_1fr] lg:gap-12 lg:py-20">
+        <section aria-labelledby="hero-title" className="relative mx-auto grid w-full max-w-5xl items-center gap-10 px-4 py-10 sm:px-6 sm:py-16 lg:grid-cols-[1.15fr_1fr] lg:gap-12 lg:py-20">
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -144,7 +144,7 @@ export function HomeClient() {
         <CycleIllustration />
 
         {/* Ultra-Minimal 3-Pillar Strip */}
-        <section className="mx-auto w-full max-w-lg px-4 pb-12 sm:max-w-2xl sm:px-6">
+        <section className="mx-auto w-full max-w-5xl px-4 pb-12 sm:px-6">
           <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
             {PILLARS.map((item, idx) => {
               const Icon = item.icon;
@@ -179,7 +179,7 @@ export function HomeClient() {
 
       {/* Minimal Footer */}
       <footer className="border-t border-sky-100 bg-white/70">
-        <div className="mx-auto flex max-w-lg flex-col items-center justify-between gap-2 px-4 py-5 text-center sm:max-w-5xl sm:flex-row sm:px-6">
+        <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-2 px-4 py-5 text-center sm:max-w-5xl sm:flex-row sm:px-6">
           <p className="text-[12.5px] font-medium text-slate-500">
             © ২০২৬{" "}
             <span className="font-semibold text-[#07286d]">

@@ -45,7 +45,7 @@ function RecentDeposits() {
   const pageNumbers = [...new Set([1, ...Array.from({ length: Math.min(5, totalPages) }, (_, index) => firstVisible + index), totalPages])]
     .filter(number => number >= 1 && number <= totalPages);
 
-  return <section className="mx-auto max-w-2xl space-y-5 text-[#07286d]" aria-labelledby="monthly-deposits-title">
+  return <section className="w-full space-y-5 text-[#07286d]" aria-labelledby="monthly-deposits-title">
     <div className="flex flex-wrap items-center justify-between gap-4">
       <div><h1 id="monthly-deposits-title" className="text-xl font-extrabold">মাসিক ডিপোজিট</h1><p className="mt-1 text-xs text-slate-500">সদস্যদের সাম্প্রতিক জমার তালিকা</p></div>
       <Link href="/admin/deposits/add" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-sky-700 px-4 py-3 text-sm font-bold text-white transition hover:bg-sky-800"><Plus aria-hidden="true" className="h-5 w-5" />Add Deposit</Link>

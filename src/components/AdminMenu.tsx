@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef } from "react";
 import { HandCoins, LayoutGrid, Menu, PieChart, ReceiptText, Settings, Users, X } from "lucide-react";
@@ -25,7 +25,7 @@ export function AdminMenu({ active, onSelect }: { active: AdminTab | null; onSel
       <div className="flex h-full w-[min(85vw,320px)] flex-col overflow-y-auto bg-white p-5 shadow-2xl">
         <div className="flex items-center justify-between gap-3"><h2 id="admin-menu-title" className="text-lg font-bold text-[#07286d]">অ্যাডমিন কার্যক্রম</h2><button type="button" autoFocus onClick={close} aria-label="অ্যাডমিন মেনু বন্ধ করুন" className="flex h-11 w-11 items-center justify-center rounded-xl text-slate-500 hover:bg-sky-50"><X aria-hidden="true" className="h-5 w-5" /></button></div>
         <p className="mt-2 text-sm text-slate-500">ড্যাশবোর্ড থেকে গ্রুপ পরিচালনা করুন।</p>
-        <nav aria-label="প্রশাসন" className="mt-7 space-y-2">{ADMIN_LINKS.map(({ id, label, icon: Icon }) => <button key={id} type="button" aria-current={active === id ? "page" : undefined} onClick={() => { onSelect(id); close(); }} className={`flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-semibold ${active === id ? "bg-[#07286d] text-white" : "text-slate-600 hover:bg-sky-50"}`}><Icon aria-hidden="true" className="h-5 w-5" />{label}</button>)}</nav>
+        <nav aria-label="প্রশাসন" className="mt-7 space-y-2">{ADMIN_LINKS.map(({ id, label, icon: Icon }) => <button key={id} type="button" aria-current={active === id ? "page" : undefined} onClick={() => { onSelect(id); close(); }} className={`flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-semibold ${active === id ? "bg-gradient-to-r from-sky-500 via-sky-600 to-blue-700 text-white shadow-md shadow-sky-200/60" : "text-slate-600 hover:bg-sky-50"}`}><Icon aria-hidden="true" className="h-5 w-5" />{label}</button>)}</nav>
         <p className="mt-auto pt-8 text-xs leading-relaxed text-slate-400">নিচের মেনুতে আপনার সারসংক্ষেপ, জমা ও প্রোফাইল পাবেন।</p>
       </div>
     </dialog>

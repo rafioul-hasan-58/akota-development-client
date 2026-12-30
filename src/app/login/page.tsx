@@ -54,7 +54,7 @@ export default function LoginPage() {
         )}
       </header>
 
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-5 pt-2 pb-12">
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 pt-2 pb-12">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}

@@ -193,9 +193,9 @@ export function DashboardClient({ initialTab = "overview", initialAdminTab = nul
       </header>
 
       {/* Main Mobile Content Area */}
-      <main className={`mx-auto w-full ${isAdmin && (adminTab === "deposits" || adminTab === "members") ? "max-w-6xl" : "max-w-lg"} px-4 pt-5`}>
+      <main className="mx-auto w-full max-w-lg px-4 pt-5">
 
-        {isAdmin && <section className="mb-4 hidden rounded-2xl border border-sky-100 bg-white p-4 sm:block"><h2 className="text-sm font-bold text-[#07286d]">অ্যাডমিন কার্যক্রম</h2><div className="mt-3 flex flex-wrap gap-2">{ADMIN_LINKS.map(({ id, label }) => <button key={id} type="button" onClick={() => setAdminTab(id)} aria-pressed={adminTab === id} className={`rounded-xl px-3 py-2 text-xs font-semibold ${adminTab === id ? "bg-[#07286d] text-white" : "bg-sky-50 text-sky-700"}`}>{label}</button>)}</div></section>}
+        {isAdmin && <section className="mb-4 hidden rounded-2xl border border-sky-100 bg-white p-4 sm:block"><h2 className="text-sm font-bold text-[#07286d]">অ্যাডমিন কার্যক্রম</h2><div className="mt-3 flex flex-wrap gap-2">{ADMIN_LINKS.map(({ id, label }) => <button key={id} type="button" onClick={() => setAdminTab(id)} aria-pressed={adminTab === id} className={`rounded-xl px-3 py-2 text-xs font-semibold ${adminTab === id ? "bg-gradient-to-r from-sky-500 via-sky-600 to-blue-700 text-white shadow-md shadow-sky-200/60" : "bg-sky-50 text-sky-700"}`}>{label}</button>)}</div></section>}
         {isAdmin && <div hidden={adminTab === null}><AdminDashboardClient key={user.id} tab={adminTab ?? "overview"} setTab={setAdminTab} depositForm={depositForm} /></div>}
         <AnimatePresence mode="wait">
           {(!isAdmin || adminTab === null) && activeTab === "overview" && (
@@ -498,7 +498,7 @@ export function DashboardClient({ initialTab = "overview", initialAdminTab = nul
         aria-label="ড্যাশবোর্ড মেনু"
         className="fixed right-0 bottom-0 left-0 z-40 border-t border-sky-100 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg"
       >
-        <div className="mx-auto grid max-w-lg grid-cols-4 px-2 py-2">
+        <div className="mx-auto grid max-w-lg grid-cols-4 px-4 py-2">
           {TABS.map((tab) => {
             const Icon = tab.icon;
             const isActive = (!isAdmin || adminTab === null) && activeTab === tab.id;

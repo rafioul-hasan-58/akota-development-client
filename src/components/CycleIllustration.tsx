@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef, useState } from "react";
 import { useInView, useReducedMotion } from "framer-motion";
@@ -87,7 +87,7 @@ export function CycleIllustration() {
   const completion = active === 3 ? Math.max(0, (progress - 0.86) / 0.14) : 0;
 
   return (
-    <section id="how-it-works" ref={sectionRef} aria-labelledby="cycle-title" className="mx-auto w-full max-w-2xl scroll-mt-24 px-4 pt-6 pb-12 sm:px-6">
+    <section id="how-it-works" ref={sectionRef} aria-labelledby="cycle-title" className="mx-auto w-full max-w-5xl scroll-mt-24 px-4 pt-6 pb-12 sm:px-6">
       <div className="mb-5 text-center">
         <span className="text-xs font-bold uppercase tracking-[0.16em] text-sky-700">যেভাবে কাজ করে</span>
         <h2 id="cycle-title" className="mt-2 text-2xl font-bold tracking-tight text-[#07286d]">সহজ মাসিক চক্র</h2>

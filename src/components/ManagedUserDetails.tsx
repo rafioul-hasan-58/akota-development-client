@@ -37,7 +37,7 @@ export function ManagedUserDetails() {
   }, [allowed, actor?.id, id, retry]);
   if (!allowed) return <p role="alert">শুধু অ্যাডমিনদের জন্য।</p>;
   const canEdit = user && (user.role !== "SUPER_ADMIN" || user.id === actor?.id);
-  return <main className="mx-auto w-full max-w-3xl space-y-5 px-4 py-6 text-[#07286d]">
+  return <main className="mx-auto w-full max-w-lg space-y-5 px-4 py-6 text-[#07286d]">
     <BackButton href="/admin/users" />
     {notice && <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p>}
     {loading || (!error && user && user.id !== id) ? <p role="status">প্রোফাইল লোড হচ্ছে…</p> : error ? <div role="alert" className="rounded-xl bg-rose-50 p-4">{error}<button type="button" className="ml-2 min-h-11 underline" onClick={() => setRetry(value => value + 1)}>আবার চেষ্টা করুন</button></div> : user && <>

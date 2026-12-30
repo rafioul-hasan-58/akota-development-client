@@ -50,7 +50,7 @@ export function UserManagement() {
       <div className="mt-2 flex items-center justify-between gap-2"><p role="status" className="text-xs text-slate-500">{!loading && !error && `${formatNumber(filtered.length)} জন ইউজার`}</p><button type="button" className="min-h-11 text-xs font-semibold text-sky-700" onClick={reset}>ফিল্টার রিসেট</button></div>
     </div>
     {loading ? <p role="status" className="py-8 text-center">ইউজার লোড হচ্ছে…</p> : error ? <div role="alert" className="rounded-2xl bg-rose-50 p-4 text-sm text-rose-800">{error}<button type="button" className="ml-3 min-h-11 underline" onClick={() => setRetry(value => value + 1)}>আবার চেষ্টা করুন</button></div> : <>
-      <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:gap-5">
         {filtered.map(member => <article key={member.id} className="relative min-w-0 rounded-3xl border border-sky-100 bg-white shadow-sm transition-shadow hover:shadow-md focus-within:ring-2 focus-within:ring-sky-300">
           <div className="absolute right-1 top-1"><UserActions target={member} onChanged={(updated, refreshed) => { setMembers(items => items.map(item => item.id === updated.id ? updated : item)); setNotice(refreshed ? "ইউজার রিফ্রেশ হয়েছে। নতুন তথ্য দেখে আবার অ্যাকশন নির্বাচন করুন।" : updated.status === "ACTIVE" ? "অ্যাক্সেস চালু হয়েছে। " : "অ্যাক্সেস টার্মিনেট হয়েছে। ইউজার আর লগইন করতে পারবেন না।"); setRetry(value => value + 1); }} /></div>
           <Link href={`/admin/users/${member.id}`} className="block h-full rounded-3xl px-3 pb-5 pt-12 text-center sm:px-5" aria-label={`${member.name}-এর সম্পূর্ণ প্রোফাইল দেখুন`}>

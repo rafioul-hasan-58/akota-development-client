@@ -38,11 +38,11 @@ export function RegistrationForm() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="mx-auto flex h-16 w-full max-w-md items-center justify-between px-5">
+      <header className="mx-auto flex h-16 w-full max-w-md items-center justify-between px-4">
         <BackButton href="/" />
         <Link href="/login" className="text-sm font-semibold text-sky-700 hover:underline">লগইন</Link>
       </header>
-      <main className="mx-auto w-full max-w-md flex-1 px-5 pt-4 pb-12">
+      <main className="mx-auto w-full max-w-md flex-1 px-4 pt-4 pb-12">
         <div className="auth-card rounded-[28px] border border-sky-100 bg-white/95 p-6 shadow-[0_22px_50px_-20px_rgba(14,165,233,0.3)]">
           <div className="text-center">
             <Image src="/images/akota-logo.jpg" width={64} height={64} alt="একতা ডেভেলপমেন্ট গ্রুপ" className="mx-auto rounded-2xl ring-2 ring-sky-100" priority />
