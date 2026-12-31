@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { BrandMark } from "@/components/BrandMark";
 import Link from "next/link";
 import { MotionConfig, motion } from "framer-motion";
 import {
@@ -54,13 +54,7 @@ export function HomeClient() {
             className="flex min-w-0 flex-col items-center text-center lg:items-start lg:text-left"
           >
             <div className="flex items-center gap-4">
-              <Image
-                src="/images/akota-logo.jpg"
-                alt="একতা ডেভেলপমেন্ট গ্রুপ"
-                width={80}
-                height={80}
-                className="h-20 w-20 rounded-2xl border border-sky-100 bg-white object-cover shadow-sm"
-              />
+              <BrandMark size={80} decorative className="h-20 w-20" />
               <div className="text-left">
                 <p className="font-bengali text-sm font-semibold text-[#07286d] sm:text-base">একতা ডেভেলপমেন্ট গ্রুপ</p>
                 <p className="mt-1 text-xs font-medium tracking-wide text-sky-700">ছোট পদক্ষেপে সম্মিলিত সম্ভাবনা।</p>

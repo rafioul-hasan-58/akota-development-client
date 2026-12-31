@@ -3,7 +3,7 @@ import { BackButton } from "@/components/BackButton";
 
 
 import React, { useState } from "react";
-import Image from "next/image";
+import { BrandBadge } from "@/components/BrandBadge";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
@@ -62,16 +62,7 @@ export default function LoginPage() {
           className="overflow-hidden rounded-[28px] border border-sky-100 bg-white/95 p-6 shadow-[0_22px_50px_-20px_rgba(14,165,233,0.3)]"
         >
           <div className="flex flex-col items-center text-center">
-            <div className="relative h-20 w-20 overflow-hidden rounded-2xl ring-2 ring-sky-100 shadow-md shadow-sky-200/60">
-              <Image
-                src="/images/akota-logo.jpg"
-                alt="একতা ডেভেলপমেন্ট গ্রুপ"
-                fill
-                sizes="80px"
-                className="object-cover"
-                priority
-              />
-            </div>
+            <BrandBadge wordmark />
             <h1 className="mt-4 text-[22px] font-extrabold tracking-tight text-[#07286d]">
               লগইন করুন
             </h1>

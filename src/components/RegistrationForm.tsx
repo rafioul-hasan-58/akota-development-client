@@ -5,7 +5,7 @@ import { BackButton } from "@/components/BackButton";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { authApi, errorMessage, validatePassword } from "@/lib/api";
-import Image from "next/image";
+import { BrandBadge } from "@/components/BrandBadge";
 import Link from "next/link";
 import { ArrowRight, Eye, EyeOff, UserPlus } from "lucide-react";
 
@@ -45,7 +45,7 @@ export function RegistrationForm() {
       <main className="mx-auto w-full max-w-md flex-1 px-4 pt-4 pb-12">
         <div className="auth-card rounded-[28px] border border-sky-100 bg-white/95 p-6 shadow-[0_22px_50px_-20px_rgba(14,165,233,0.3)]">
           <div className="text-center">
-            <Image src="/images/akota-logo.jpg" width={64} height={64} alt="একতা ডেভেলপমেন্ট গ্রুপ" className="mx-auto rounded-2xl ring-2 ring-sky-100" priority />
+            <div className="flex justify-center"><BrandBadge wordmark /></div>
             <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-sky-600"><UserPlus className="h-4 w-4" /> একসঙ্গে এগিয়ে চলুন</span>
             <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-[#07286d]">অ্যাকাউন্ট তৈরি করুন</h1>
             <p className="mt-2 text-sm leading-relaxed text-slate-500">একতা ডেভেলপমেন্ট গ্রুপের সঙ্গে পথচলা শুরু করুন।</p>
