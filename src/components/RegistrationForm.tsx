@@ -1,13 +1,13 @@
 "use client";
 import { BackButton } from "@/components/BackButton";
+import { BrandMark } from "@/components/BrandMark";
 
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { authApi, errorMessage, validatePassword } from "@/lib/api";
-import { BrandBadge } from "@/components/BrandBadge";
 import Link from "next/link";
-import { ArrowRight, Eye, EyeOff, UserPlus } from "lucide-react";
+import { ArrowRight, Eye, EyeOff } from "lucide-react";
 
 const inputClass = "h-12 w-full rounded-2xl border border-sky-200 bg-sky-50/40 px-4 text-sm text-[#07286d] placeholder:text-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-sky-100";
 
@@ -45,9 +45,10 @@ export function RegistrationForm() {
       <main className="mx-auto w-full max-w-md flex-1 px-4 pt-4 pb-12">
         <div className="auth-card rounded-[28px] border border-sky-100 bg-white/95 p-6 shadow-[0_22px_50px_-20px_rgba(14,165,233,0.3)]">
           <div className="text-center">
-            <div className="flex justify-center"><BrandBadge wordmark /></div>
-            <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-sky-600"><UserPlus className="h-4 w-4" /> একসঙ্গে এগিয়ে চলুন</span>
-            <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-[#07286d]">অ্যাকাউন্ট তৈরি করুন</h1>
+            <div className="mb-4 flex justify-center">
+              <BrandMark size={80} className="h-20 w-20" />
+            </div>
+            <h1 className="text-2xl font-extrabold tracking-tight text-[#07286d]">অ্যাকাউন্ট তৈরি করুন</h1>
             <p className="mt-2 text-sm leading-relaxed text-slate-500">একতা ডেভেলপমেন্ট গ্রুপের সঙ্গে পথচলা শুরু করুন।</p>
           </div>
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">

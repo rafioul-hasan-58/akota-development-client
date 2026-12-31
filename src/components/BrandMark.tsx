@@ -10,13 +10,13 @@ export function BrandMark({
   className?: string;
 }) {
   return (
-    <span className={`brand-mark inline-flex shrink-0 align-middle ${className}`}>
+    <span className={`inline-flex shrink-0 align-middle ${className}`}>
       <Image
         src="/images/akota-mark.png"
         alt={decorative ? "" : "একতা ডেভেলপমেন্ট গ্রুপ"}
         width={size}
         height={size}
-        className="brand-mark-image h-full w-full object-contain"
+        className="h-full w-full object-contain"
       />
     </span>
   );
